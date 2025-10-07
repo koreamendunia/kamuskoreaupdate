@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamus & Tata Bahasa Korea</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Icon Library -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        // Set initial theme from localStorage to prevent FOUC (Flash of Unstyled Content)
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+        }
+        .dark body {
+             background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+        }
+        .korean-text {
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+        .main-gradient-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-container {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .dark .glass-container {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { @apply bg-gray-200 dark:bg-gray-700; }
+        ::-webkit-scrollbar-thumb { @apply bg-indigo-400; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { @apply bg-indigo-500; }
+        .btn-ai:disabled { cursor: not-allowed; opacity: 0.7; }
+        .spinner, .spinner-sm {
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%; border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            display: inline-block;
+        }
+        .spinner { width: 16px; height: 16px; margin-right: 8px; }
+        .spinner-sm { width: 14px; height: 14px; margin-right: 6px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        #language-options, #ui-language-options { transition: opacity 0.2s ease-out, transform 0.2s ease-out; }
+        #language-options.hidden, #ui-language-options.hidden { opacity: 0; transform: translateY(-10px); pointer-events: none; }
+        
+        .tab-btn { transition: all 0.3s ease; @apply text-gray-700 bg-gray-200 dark:text-white dark:bg-gray-700; }
+        .tab-btn:not(.active):hover { @apply bg-gray-300 dark:bg-gray-600; }
+        .tab-btn.active { @apply bg-indigo-500 text-white dark:bg-indigo-600; box-shadow: 0 4px 14px 0 rgb(90 103 216 / 25%); }
+
+        .option-btn { transition: all 0.2s ease-out; }
+        .option-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+        .option-btn.correct { @apply bg-green-500 !important text-white !important border-green-600 !important; }
+        .option-btn.incorrect { @apply bg-red-500 !important text-white !important border-red-600 !important; }
+        .option-btn:disabled { cursor: not-allowed; opacity: 0.8; }
+        
+        .chat-bubble { max-width: 80%; padding: 0.75rem 1rem; }
+        .bot-bubble { @apply bg-gray-200 dark:bg-gray-700 self-start rounded-t-xl rounded-br-xl; }
+        .user-bubble { @apply bg-indigo-500 text-white self-end rounded-t-xl rounded-bl-xl; }
+        
+        .flashcard { perspective: 1000px; }
+        .flashcard-inner { transition: transform 0.6s; transform-style: preserve-3d; }
+        .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+        .flashcard-back { transform: rotateY(180deg); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } } 
+        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+            70% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+        .recording { 
+            animation: pulse 1.5s infinite;
+            @apply bg-red-600;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div id="main-container" class="w-full max-w-md glass-container rounded-2xl shadow-2xl overflow-hidden">
+        <header class="text-center p-6 main-gradient-header relative">
+            <div class="absolute top-4 right-4 flex items-center gap-2">
+                 <div class="relative">
+                    <button id="ui-language-btn" class="w-9 h-9 flex items-center justify-center bg-black/20 rounded-full text-white hover:bg-black/30 transition-colors">
+                        <i class="fa-solid fa-globe"></i>
+                    </button>
+                    <div id="ui-language-options" class="absolute z-10 right-0 mt-2 w-40 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg shadow-lg hidden">
+                        <a href="#" class="ui-lang-option block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600" data-lang="id">Bahasa Indonesia</a>
+                        <a href="#" class="ui-lang-option block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-600" data-lang="en">English</a>
+                    </div>
+                </div>
+                <button id="theme-toggle-btn" class="w-9 h-9 flex items-center justify-center bg-black/20 rounded-full text-white hover:bg-black/30 transition-colors">
+                    <i class="fa-solid fa-sun" id="theme-icon-sun"></i>
+                    <i class="fa-solid fa-moon hidden" id="theme-icon-moon"></i>
+                </button>
+            </div>
+            <h1 class="text-3xl font-bold text-white korean-text">한국어 학습 도우미</h1>
+            <p class="text-indigo-200" data-key="app_subtitle">Asisten Belajar Bahasa Korea Mendunia</p>
+        </header>
+
+        <div class="p-6 md:p-8">
+            <div class="mb-6 flex flex-wrap justify-center gap-2">
+                <button id="tab-dictionary" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2 active"><i class="fa-solid fa-book-bookmark"></i><span data-key="tab_dictionary">Kamus</span></button>
+                <button id="tab-hangeul" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2"><i class="fa-solid fa-font"></i><span data-key="tab_hangeul">Hangeul</span></button>
+                <button id="tab-phrasebook" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2"><i class="fa-solid fa-book-open"></i><span data-key="tab_phrasebook">Frasa</span></button>
+                <button id="tab-grammar" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2"><i class="fa-solid fa-graduation-cap"></i><span data-key="tab_grammar">Tata Bahasa</span></button>
+                <button id="tab-culture" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2"><i class="fa-solid fa-landmark"></i><span data-key="tab_culture">Info Budaya</span></button>
+                <button id="tab-writing" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2"><i class="fa-solid fa-keyboard"></i><span data-key="tab_writing">Menulis</span></button>
+                <button id="tab-quiz" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2"><i class="fa-solid fa-pen-to-square"></i><span data-key="tab_quiz">Latihan</span></button>
+                <button id="tab-epstopik" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2"><i class="fa-solid fa-file-alt"></i><span data-key="tab_epstopik">Soal EPS-Topik</span></button>
+                <button id="tab-conversation" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2"><i class="fa-solid fa-comments"></i><span data-key="tab_conversation">Percakapan</span></button>
+                <button id="tab-pronunciation" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2"><i class="fa-solid fa-microphone-lines"></i><span data-key="tab_pronunciation">Pengucapan</span></button>
+                <button id="tab-my-words" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs relative flex items-center gap-2"><i class="fa-solid fa-star"></i><span data-key="tab_my_words">Kata Saya</span> <span id="my-words-counter" class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span></button>
+                <button id="tab-progress" class="tab-btn py-2 px-3 rounded-full font-semibold text-xs flex items-center gap-2"><i class="fa-solid fa-chart-line"></i><span data-key="tab_progress">Progres</span></button>
+            </div>
+
+            <div id="dictionary-view">
+                 <div id="word-of-the-day" class="mb-6 p-4 border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl hidden">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <h3 class="font-bold text-indigo-900 dark:text-indigo-300" data-key="daily_word_title">Kata Hari Ini</h3>
+                            <p id="daily-korean" class="text-2xl korean-text font-bold text-gray-800 dark:text-gray-100"></p>
+                        </div>
+                        <button id="refresh-daily-word" class="text-indigo-400 hover:text-indigo-600"><i class="fa-solid fa-arrows-rotate"></i></button>
+                    </div>
+                    <p id="daily-translation" class="font-semibold text-indigo-700 dark:text-indigo-400"></p>
+                    <p id="daily-explanation" class="text-sm text-gray-700 dark:text-gray-400 mt-1"></p>
+                </div>
+                <div class="space-y-4">
+                    <div class="relative">
+                        <input type="text" id="korean-input" placeholder="Ketik kata Korea (contoh: 사랑)" class="w-full pl-12 pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-300 focus:border-indigo-500 transition-all duration-300 text-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200">
+                        <i class="fa-solid fa-language absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xl"></i>
+                    </div>
+                    <div class="relative" id="custom-language-select">
+                         <button id="selected-language-btn" class="w-full flex items-center justify-between pl-4 pr-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-300 focus:border-indigo-500 transition-all duration-300 bg-white dark:bg-gray-700">
+                            <div class="flex items-center"><img id="selected-flag" src="https://flagcdn.com/w20/id.png" alt="Bendera Indonesia" class="w-6 h-auto mr-3 rounded-sm shadow-sm"><span id="selected-lang-text" class="font-semibold text-gray-700 dark:text-gray-200">Bahasa Indonesia</span></div>
+                            <i class="fa-solid fa-chevron-down transition-transform duration-300 text-gray-500 dark:text-gray-400"></i>
+                        </button>
+                        <ul id="language-options" class="absolute z-10 w-full mt-2 bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-xl shadow-lg max-h-60 overflow-y-auto hidden"></ul>
+                    </div>
+                    <button id="translate-btn" class="w-full bg-indigo-500 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-indigo-500/50 flex items-center justify-center btn-ai">
+                        <span id="btn-icon"><i class="fa-solid fa-wand-magic-sparkles mr-2"></i></span>
+                        <span id="btn-text" data-key="translate_btn">Terjemahkan</span>
+                    </button>
+                </div>
+                <div id="result-container" class="mt-8 hidden">
+                    <div class="p-6 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-gray-200 dark:border-gray-600 relative">
+                         <button id="save-word-btn" class="absolute top-3 right-3 text-gray-400 hover:text-yellow-500 text-xl transition-colors"><i class="fa-regular fa-star"></i></button>
+                         <div class="space-y-4">
+                            <div>
+                                <p class="text-sm text-gray-500 dark:text-gray-400" data-key="original_word_label">Kata Asli</p>
+                                <div class="flex items-center gap-3">
+                                    <h2 id="original-word" class="text-2xl font-bold text-gray-800 dark:text-gray-100 korean-text"></h2>
+                                    <button id="listen-original-word-btn" title="Dengarkan Pengucapan" class="text-indigo-500 hover:text-indigo-700 transition-colors text-xl"><i class="fa-solid fa-volume-high"></i></button>
+                                </div>
+                            </div>
+                            <div><p class="text-sm text-gray-500 dark:text-gray-400" data-key="romanization_label">Romanisasi</p><p id="romanization" class="text-lg text-gray-700 dark:text-gray-300"></p></div>
+                            <div><p class="text-sm text-gray-500 dark:text-gray-400" data-key="meaning_label">Arti</p><p id="translation" class="text-lg font-semibold text-indigo-600 dark:text-indigo-400"></p></div>
+                            <div class="pt-4 border-t border-gray-200 dark:border-gray-600">
+                                <p class="text-sm text-gray-500 dark:text-gray-400" data-key="example_sentence_label">Contoh Kalimat</p>
+                                 <div class="flex items-center gap-3">
+                                    <p id="example-korean" class="text-lg text-gray-800 dark:text-gray-200 korean-text"></p>
+                                    <button id="listen-example-btn" title="Dengarkan Pengucapan" class="text-indigo-500 hover:text-indigo-700 transition-colors text-lg"><i class="fa-solid fa-volume-high"></i></button>
+                                </div>
+                                <p id="example-translation" class="text-md text-gray-600 dark:text-gray-400 italic"></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="ai-features" class="mt-4 p-4 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-gray-200 dark:border-gray-600">
+                        <h3 class="text-center font-semibold text-gray-800 dark:text-gray-200 mb-3" data-key="ai_features_title">✨ Fitur AI Tambahan</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <button id="generate-sentences-btn" class="w-full bg-gray-600 text-white font-semibold py-2 px-3 text-sm rounded-lg hover:bg-gray-700 active:scale-95 transition-all duration-300 shadow flex items-center justify-center btn-ai"><span class="btn-icon-sm"><i class="fa-solid fa-list-ol mr-2"></i></span><span class="btn-text-sm" data-key="generate_sentences_btn">Contoh Lain</span></button>
+                            <button id="explain-nuance-btn" class="w-full bg-gray-600 text-white font-semibold py-2 px-3 text-sm rounded-lg hover:bg-gray-700 active:scale-95 transition-all duration-300 shadow flex items-center justify-center btn-ai"><span class="btn-icon-sm"><i class="fa-solid fa-lightbulb mr-2"></i></span><span class="btn-text-sm" data-key="explain_nuance_btn">Jelaskan Nuansa</span></button>
+                        </div>
+                    </div>
+                    <div id="extra-results-container" class="mt-4 p-5 bg-white dark:bg-gray-700 rounded-2xl border border-gray-200 dark:border-gray-600 hidden"></div>
+                </div>
+            </div>
+
+            <div id="hangeul-view" class="hidden">
+                <div class="text-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="hangeul_title">Belajar Hangeul</h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm" data-key="hangeul_subtitle">Klik huruf untuk mendengar pengucapannya.</p>
+                </div>
+                <div class="space-y-6 max-h-[55vh] overflow-y-auto pr-2">
+                    <div>
+                        <h3 class="font-bold text-lg text-indigo-700 dark:text-indigo-300 mb-2" data-key="consonants_title">Konsonan Dasar</h3>
+                        <div id="consonants-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
+                    </div>
+                     <div>
+                        <h3 class="font-bold text-lg text-indigo-700 dark:text-indigo-300 mb-2" data-key="double_consonants_title">Konsonan Rangkap</h3>
+                        <div id="double-consonants-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-indigo-700 dark:text-indigo-300 mb-2" data-key="vowels_title">Vokal Dasar</h3>
+                        <div id="vowels-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-indigo-700 dark:text-indigo-300 mb-2" data-key="diphthongs_title">Vokal Rangkap</h3>
+                        <div id="diphthongs-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="phrasebook-view" class="hidden">
+                 <div class="text-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="phrasebook_title">Buku Saku Frasa</h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm" data-key="phrasebook_subtitle">Frasa penting untuk percakapan sehari-hari.</p>
+                </div>
+                <div id="phrasebook-container" class="space-y-3 max-h-[55vh] overflow-y-auto pr-2"></div>
+            </div>
+
+            <div id="grammar-view" class="hidden">
+                 <div class="text-center mb-4"><h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="grammar_title">Pusat Tata Bahasa AI</h2><p class="text-gray-500 dark:text-gray-400 text-sm" data-key="grammar_subtitle">Tanya tentang partikel, pola kalimat, dll.</p></div>
+                 <div class="space-y-4">
+                     <textarea id="grammar-input" rows="4" placeholder="Contoh: Jelaskan penggunaan partikel -은/는 dan -이/가" class="w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-300 focus:border-indigo-500 transition-all duration-300 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200" data-key="grammar_placeholder"></textarea>
+                     <button id="explain-grammar-btn" class="w-full bg-indigo-500 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-indigo-500/50 flex items-center justify-center btn-ai"><span class="btn-icon-grammar"><i class="fa-solid fa-book-open-reader mr-2"></i></span><span class="btn-text-grammar" data-key="explain_grammar_btn">Jelaskan Tata Bahasa</span></button>
+                 </div>
+                <div id="grammar-result-container" class="mt-6 hidden p-5 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-gray-200 dark:border-gray-600 max-h-[40vh] overflow-y-auto"></div>
+            </div>
+            
+            <div id="culture-view" class="hidden">
+                <div class="text-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="culture_title">Jelajahi Budaya Korea</h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm" data-key="culture_subtitle">Tanyakan apa saja tentang budaya Korea!</p>
+                </div>
+                <div class="space-y-4">
+                    <textarea id="culture-input" rows="4" placeholder="Contoh: Apa itu Chuseok?" class="w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-300 focus:border-indigo-500 transition-all duration-300 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200" data-key="culture_placeholder"></textarea>
+                    <button id="explain-culture-btn" class="w-full bg-indigo-500 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-indigo-500/50 flex items-center justify-center btn-ai">
+                        <span class="btn-icon-culture"><i class="fa-solid fa-landmark mr-2"></i></span>
+                        <span class="btn-text-culture" data-key="explain_culture_btn">Jelaskan Budaya</span>
+                    </button>
+                </div>
+                <div id="culture-result-container" class="mt-6 hidden p-5 bg-gray-50 dark:bg-gray-700/50 rounded-2xl border border-gray-200 dark:border-gray-600 max-h-[40vh] overflow-y-auto"></div>
+            </div>
+
+            <div id="writing-view" class="hidden">
+                 <div class="text-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="writing_title">Latihan Menulis</h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm" data-key="writing_subtitle">Ketik ulang kalimat di bawah ini dengan benar.</p>
+                </div>
+                <div class="bg-gray-100 dark:bg-gray-700 p-6 rounded-xl text-center mb-4">
+                    <p id="writing-practice-word" class="text-2xl font-bold korean-text text-gray-800 dark:text-gray-100"></p>
+                </div>
+                <div class="space-y-4">
+                    <input type="text" id="writing-input" placeholder="Ketik di sini..." class="w-full text-center p-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-300 focus:border-indigo-500 transition-all duration-300 text-lg bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 korean-text">
+                    <div id="writing-result-message" class="text-center h-6"></div>
+                    <div class="grid grid-cols-2 gap-3">
+                         <button id="check-writing-btn" class="w-full bg-indigo-500 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 active:scale-95 transition-all shadow-lg flex items-center justify-center btn-ai"><i class="fa-solid fa-check mr-2"></i><span data-key="check_btn">Periksa</span></button>
+                        <button id="new-writing-word-btn" class="w-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold py-3 rounded-xl hover:bg-gray-300 dark:hover:bg-gray-500 active:scale-95 transition-all" data-key="new_sentence_btn">Kalimat Baru</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="quiz-view" class="hidden">
+                <div id="quiz-setup-view">
+                     <div class="text-center mb-4"><h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="quiz_title">Pusat Latihan</h2><p class="text-gray-500 dark:text-gray-400 text-sm" data-key="quiz_subtitle">Uji pemahaman kosakatamu!</p></div>
+                     <div class="p-4 border-2 border-dashed border-purple-300 dark:border-purple-600 rounded-xl mb-4 bg-purple-50 dark:bg-purple-900/20">
+                         <h3 class="font-bold text-purple-800 dark:text-purple-300 mb-2" data-key="ai_quiz_title">Kuis Cerdas AI</h3>
+                         <p class="text-sm text-gray-600 dark:text-gray-400 mb-3" data-key="ai_quiz_desc">Masukkan topik, dan biarkan AI membuatkan soal untukmu.</p>
+                         <div class="flex gap-2">
+                             <input type="text" id="ai-quiz-topic" placeholder="Topik (cth: Hewan)" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200" data-key="ai_quiz_placeholder">
+                             <button id="generate-ai-quiz-btn" class="bg-purple-500 text-white font-bold px-4 py-2 rounded-lg hover:bg-purple-600 active:scale-95 transition-all shadow btn-ai"><i class="fa-solid fa-brain"></i></button>
+                         </div>
+                     </div>
+                     <div class="p-4 border-2 border-dashed border-green-300 dark:border-green-600 rounded-xl bg-green-50 dark:bg-green-900/20">
+                         <h3 class="font-bold text-green-800 dark:text-green-300 mb-2" data-key="custom_quiz_title">Buat Kuis Sendiri</h3>
+                         <p class="text-sm text-gray-600 dark:text-gray-400 mb-3" data-key="custom_quiz_desc">Tambahkan minimal 4 kata untuk memulai kuis buatanmu.</p>
+                         <div id="custom-quiz-form" class="space-y-2">
+                             <div class="flex gap-2">
+                                <input type="text" id="custom-korean-word" placeholder="Kata Korea" class="w-1/2 p-2 border rounded-md bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200" data-key="korean_word_placeholder">
+                                <input type="text" id="custom-translation" placeholder="Artinya" class="w-1/2 p-2 border rounded-md bg-white dark:bg-gray-700 border-gray-300 dark:border-gray-600 text-gray-800 dark:text-gray-200" data-key="meaning_placeholder">
+                            </div>
+                             <button id="add-word-btn" class="w-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 font-semibold py-2 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-500 transition-all text-sm" data-key="add_word_btn">Tambah Kata</button>
+                         </div>
+                         <div id="custom-word-list" class="mt-2 text-sm text-gray-600 dark:text-gray-400"></div>
+                         <button id="start-custom-quiz-btn" class="w-full bg-green-500 text-white font-bold py-2 rounded-lg hover:bg-green-600 active:scale-95 transition-all shadow mt-3 btn-ai" disabled data-key="start_quiz_btn">Mulai Kuis</button>
+                     </div>
+                </div>
+                <div id="quiz-active-view" class="hidden">
+                    <div class="flex justify-between items-center mb-4">
+                        <p class="font-bold text-lg text-gray-700 dark:text-gray-300"><span data-key="question_label">Soal</span> <span id="question-counter">1</span>/<span id="total-questions">5</span></p>
+                        <p class="font-semibold text-gray-700 dark:text-gray-300"><span data-key="score_label">Skor</span>: <span id="score-counter">0</span></p>
+                    </div>
+                    <div class="bg-gray-100 dark:bg-gray-700 p-6 rounded-xl text-center mb-4"><p class="text-3xl font-bold korean-text text-gray-800 dark:text-gray-100" id="quiz-question-word"></p></div>
+                    <div id="quiz-options-container" class="grid grid-cols-2 gap-3"></div>
+                    <button id="next-question-btn" class="w-full bg-gray-500 text-white font-bold py-3 rounded-xl hover:bg-gray-600 active:scale-95 transition-all shadow-lg mt-4 hidden" data-key="next_btn">Lanjut</button>
+                </div>
+                <div id="quiz-results-view" class="hidden text-center p-4">
+                    <h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2" data-key="quiz_complete_title">Kuis Selesai!</h2><p class="text-lg text-gray-600 dark:text-gray-400 mb-4" data-key="final_score_label">Skor Akhir Anda:</p><p class="text-5xl font-bold text-indigo-600 dark:text-indigo-400 mb-6" id="final-score"></p>
+                    <button id="restart-quiz-btn" class="w-full bg-indigo-500 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 active:scale-95 transition-all shadow-lg" data-key="new_quiz_btn">Buat Kuis Baru</button>
+                </div>
+            </div>
+            
+            <div id="epstopik-view" class="hidden">
+                <div id="epstopik-setup-view">
+                    <div class="text-center mb-4">
+                        <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="epstopik_title">Latihan Soal EPS-Topik</h2>
+                        <p class="text-gray-500 dark:text-gray-400 text-sm" data-key="epstopik_subtitle">Buat soal latihan berdasarkan topik.</p>
+                    </div>
+                    <div class="space-y-4">
+                        <input type="text" id="epstopik-topic-input" placeholder="Contoh: Alat di Pabrik" class="w-full p-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-4 focus:ring-indigo-300 focus:border-indigo-500 transition-all duration-300 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200" data-key="epstopik_placeholder">
+                        <button id="generate-epstopik-btn" class="w-full bg-indigo-500 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 active:scale-95 transition-all duration-300 shadow-lg hover:shadow-indigo-500/50 flex items-center justify-center btn-ai">
+                            <span class="btn-icon-epstopik"><i class="fa-solid fa-file-alt mr-2"></i></span>
+                            <span class="btn-text-epstopik" data-key="generate_epstopik_btn">Buat Soal</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="epstopik-quiz-container" class="mt-6 space-y-4 max-h-[50vh] overflow-y-auto pr-2"></div>
+                <div id="epstopik-result-container" class="mt-4 hidden"></div>
+            </div>
+
+            <div id="conversation-view" class="hidden">
+                <div id="scenario-selection-view">
+                    <div class="text-center mb-4"><h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="conversation_title">Latihan Percakapan AI</h2><p class="text-gray-500 dark:text-gray-400 text-sm" data-key="conversation_subtitle">Pilih skenario untuk mulai berlatih.</p></div>
+                    <div class="space-y-3">
+                        <button data-scenario="Memesan Kopi" class="scenario-btn w-full text-left p-4 bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 rounded-xl hover:bg-yellow-50 dark:hover:bg-yellow-900/20 hover:border-yellow-400 transition-all flex items-center"><i class="fa-solid fa-mug-saucer text-yellow-600 text-2xl w-10"></i><div><h3 class="font-bold text-gray-800 dark:text-gray-200" data-key="scenario_coffee">Memesan Kopi</h3><p class="text-sm text-gray-500 dark:text-gray-400" data-key="scenario_coffee_desc">Pesan minuman favoritmu di kafe.</p></div></button>
+                        <button data-scenario="Memperkenalkan Diri" class="scenario-btn w-full text-left p-4 bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 rounded-xl hover:bg-green-50 dark:hover:bg-green-900/20 hover:border-green-400 transition-all flex items-center"><i class="fa-solid fa-hand-wave text-green-600 text-2xl w-10"></i><div><h3 class="font-bold text-gray-800 dark:text-gray-200" data-key="scenario_greeting">Memperkenalkan Diri</h3><p class="text-sm text-gray-500 dark:text-gray-400" data-key="scenario_greeting_desc">Sapa dan perkenalkan dirimu pada teman baru.</p></div></button>
+                        <button data-scenario="Menanyakan Arah" class="scenario-btn w-full text-left p-4 bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 rounded-xl hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-400 transition-all flex items-center"><i class="fa-solid fa-map-location-dot text-blue-600 text-2xl w-10"></i><div><h3 class="font-bold text-gray-800 dark:text-gray-200" data-key="scenario_directions">Menanyakan Arah</h3><p class="text-sm text-gray-500 dark:text-gray-400" data-key="scenario_directions_desc">Tanyakan jalan ke lokasi tujuanmu.</p></div></button>
+                    </div>
+                </div>
+                <div id="chat-view" class="hidden">
+                    <div class="flex items-center justify-between mb-3"><button id="back-to-scenarios-btn" class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white"><i class="fa-solid fa-arrow-left mr-2"></i> <span data-key="back_btn">Kembali</span></button><h3 id="chat-title" class="font-bold text-gray-800 dark:text-gray-200 text-lg"></h3></div>
+                    <div id="chat-history" class="h-80 bg-gray-100 dark:bg-gray-700/50 rounded-xl p-4 flex flex-col gap-3 overflow-y-auto mb-3"></div>
+                    <div id="suggestion-container" class="flex gap-2 mb-3 overflow-x-auto pb-2"></div>
+                    <div class="flex gap-2"><input type="text" id="chat-input" placeholder="Ketik balasanmu..." class="w-full px-4 py-2 border-2 border-gray-300 dark:border-gray-600 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-400 bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200" data-key="chat_placeholder"><button id="send-chat-btn" class="bg-indigo-500 text-white font-bold px-5 py-2 rounded-xl hover:bg-indigo-600 active:scale-95 transition-all shadow btn-ai"><i class="fa-solid fa-paper-plane"></i></button></div>
+                </div>
+            </div>
+
+            <div id="pronunciation-view" class="hidden">
+                <div class="text-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="pronunciation_title">Latihan Pengucapan</h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm" data-key="pronunciation_subtitle">Ucapkan kata di bawah ini dengan jelas.</p>
+                </div>
+                <div id="pronunciation-practice-unsupported" class="hidden text-center p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-600 text-red-700 dark:text-red-300 rounded-lg">
+                    <p data-key="unsupported_browser">Maaf, browser Anda tidak mendukung fitur latihan pengucapan. Coba gunakan Google Chrome versi terbaru.</p>
+                </div>
+                <div id="pronunciation-practice-container">
+                    <div class="bg-gray-100 dark:bg-gray-700 p-6 rounded-xl text-center mb-4">
+                        <p id="pronunciation-word" class="text-4xl font-bold korean-text text-gray-800 dark:text-gray-100"></p>
+                    </div>
+                    <div class="flex justify-center items-center flex-col gap-4">
+                        <button id="record-btn" class="bg-red-500 text-white rounded-full w-20 h-20 flex items-center justify-center text-3xl shadow-lg transition-transform active:scale-90"><i class="fa-solid fa-microphone"></i></button>
+                        <p id="recording-status" class="text-gray-500 dark:text-gray-400 h-5">&nbsp;</p>
+                    </div>
+                     <div id="pronunciation-result-container" class="mt-4 text-center hidden">
+                        <p class="text-gray-600 dark:text-gray-400" data-key="you_said_label">Anda mengucapkan:</p>
+                        <p id="user-pronunciation" class="text-xl font-bold korean-text text-indigo-600 dark:text-indigo-400 mb-2"></p>
+                        <p id="pronunciation-score" class="text-2xl font-bold"></p>
+                    </div>
+                    <button id="new-pronunciation-word-btn" class="w-full bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold py-3 rounded-xl hover:bg-gray-300 dark:hover:bg-gray-500 active:scale-95 transition-all mt-4" data-key="new_word_btn">Coba Kata Lain</button>
+                </div>
+            </div>
+
+            <div id="my-words-view" class="hidden">
+                <div id="word-list-container">
+                    <div class="text-center mb-4"><h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="my_words_title">Daftar Kata Saya</h2><p class="text-gray-500 dark:text-gray-400 text-sm" data-key="my_words_subtitle">Kata-kata yang kamu simpan untuk dipelajari.</p></div>
+                    <div id="saved-words-list" class="space-y-2 max-h-80 overflow-y-auto pr-2"></div>
+                    <div id="no-words-message" class="text-center py-10 text-gray-500 dark:text-gray-400">
+                        <i class="fa-solid fa-folder-open text-4xl mb-3"></i>
+                        <p data-key="no_words_message">Kamu belum menyimpan kata apapun.</p>
+                        <p class="text-sm" data-key="no_words_desc">Cari kata di tab 'Kamus' dan klik ikon bintang untuk menyimpannya.</p>
+                    </div>
+                    <button id="start-flashcard-btn" class="w-full bg-orange-500 text-white font-bold py-3 rounded-xl hover:bg-orange-600 active:scale-95 transition-all shadow-lg mt-4 btn-ai"><i class="fa-solid fa-layer-group mr-2"></i> <span data-key="start_flashcard_btn">Mulai Latihan Flashcard</span></button>
+                </div>
+                <div id="flashcard-container" class="hidden">
+                    <div class="flex justify-between items-center mb-3">
+                        <button id="back-to-word-list-btn" class="text-gray-600 dark:text-gray-300 hover:text-black dark:hover:text-white"><i class="fa-solid fa-arrow-left mr-2"></i> <span data-key="word_list_btn">Daftar Kata</span></button>
+                        <p class="font-semibold text-gray-700 dark:text-gray-300"><span id="flashcard-counter">1</span> / <span id="flashcard-total">0</span></p>
+                    </div>
+                    <div class="flashcard h-56 mb-4">
+                        <div class="flashcard-inner relative w-full h-full">
+                            <div class="flashcard-front absolute w-full h-full bg-gray-100 dark:bg-gray-700 rounded-xl flex items-center justify-center p-4"><p id="flashcard-korean" class="text-4xl font-bold korean-text text-center text-gray-800 dark:text-gray-100"></p></div>
+                            <div class="flashcard-back absolute w-full h-full bg-indigo-100 dark:bg-indigo-900/30 rounded-xl flex flex-col items-center justify-center p-4"><p id="flashcard-translation" class="text-2xl font-semibold text-indigo-800 dark:text-indigo-300 text-center"></p><p id="flashcard-romanization" class="text-lg text-gray-600 dark:text-gray-400 mt-2"></p></div>
+                        </div>
+                    </div>
+                    <div id="flashcard-actions-initial"><button id="show-answer-btn" class="w-full bg-indigo-500 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 active:scale-95 transition-all shadow-lg" data-key="show_answer_btn">Tampilkan Jawaban</button></div>
+                    <div id="flashcard-actions-feedback" class="hidden grid grid-cols-2 gap-3">
+                        <button id="repeat-btn" class="w-full bg-red-500 text-white font-bold py-3 rounded-xl hover:bg-red-600 active:scale-95 transition-all shadow-lg flex items-center justify-center"><i class="fa-solid fa-rotate-right mr-2"></i> <span data-key="repeat_btn">Ulangi Lagi</span></button>
+                        <button id="remembered-btn" class="w-full bg-green-500 text-white font-bold py-3 rounded-xl hover:bg-green-600 active:scale-95 transition-all shadow-lg flex items-center justify-center"><i class="fa-solid fa-check mr-2"></i> <span data-key="remembered_btn">Sudah Ingat</span></button>
+                    </div>
+                </div>
+                 <div id="flashcard-finished-view" class="hidden text-center p-4">
+                    <i class="fa-solid fa-award text-5xl text-yellow-500 mb-4"></i><h2 class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-2" data-key="session_complete_title">Sesi Selesai!</h2><p class="text-lg text-gray-600 dark:text-gray-400 mb-6" data-key="session_complete_desc">Kerja bagus! Teruslah berlatih.</p>
+                    <button id="restart-flashcard-btn" class="w-full bg-indigo-500 text-white font-bold py-3 rounded-xl hover:bg-indigo-600 active:scale-95 transition-all shadow-lg" data-key="practice_again_btn">Latihan Lagi</button>
+                </div>
+            </div>
+
+             <div id="progress-view" class="hidden">
+                <div class="text-center mb-4">
+                    <h2 class="text-xl font-bold text-gray-800 dark:text-gray-100" data-key="progress_title">Progres Belajar</h2>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm" data-key="progress_subtitle">Lihat pencapaian belajarmu di sini.</p>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-center p-4 bg-gray-100 dark:bg-gray-700 rounded-xl">
+                        <i class="fa-solid fa-star text-2xl text-yellow-500 w-10"></i>
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400" data-key="progress_words">Kata Disimpan</p>
+                            <p id="progress-words-saved" class="text-2xl font-bold text-gray-800 dark:text-gray-100">0</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center p-4 bg-gray-100 dark:bg-gray-700 rounded-xl">
+                        <i class="fa-solid fa-pen-to-square text-2xl text-purple-500 w-10"></i>
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400" data-key="progress_quizzes">Total Kuis</p>
+                            <p id="progress-quizzes-taken" class="text-2xl font-bold text-gray-800 dark:text-gray-100">0</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center p-4 bg-gray-100 dark:bg-gray-700 rounded-xl">
+                        <i class="fa-solid fa-bullseye text-2xl text-green-500 w-10"></i>
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400" data-key="progress_avg_score">Skor Rata-rata</p>
+                            <p id="progress-avg-score" class="text-2xl font-bold text-gray-800 dark:text-gray-100">0%</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center p-4 bg-gray-100 dark:bg-gray-700 rounded-xl">
+                        <i class="fa-solid fa-layer-group text-2xl text-orange-500 w-10"></i>
+                        <div>
+                            <p class="text-sm text-gray-600 dark:text-gray-400" data-key="progress_flashcards">Sesi Flashcard</p>
+                            <p id="progress-flashcards-done" class="text-2xl font-bold text-gray-800 dark:text-gray-100">0</p>
+                        </div>
+                    </div>
+                     <button id="reset-progress-btn" class="w-full text-center text-sm text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-500 transition-colors mt-4" data-key="reset_progress_btn">Reset Progres</button>
+                </div>
+            </div>
+            
+            <div id="error-message" class="mt-6 text-center text-red-600 dark:text-red-400 font-semibold hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- KONFIGURASI PENTING ---
+        // Ganti nilai di bawah ini dengan API Key Anda dari Google AI Studio.
+        const GEMINI_API_KEY = "AIzaSyCbQplcfyTVBQdiTLFiYOc_V9xEUhuXxI4";
+
+        // --- STATE & GLOBAL VARIABLES ---
+        const languageMap = { id: { name: "Bahasa Indonesia", code: "id" }, en: { name: "English", code: "gb" }, es: { name: "Español", code: "es" }, jp: { name: "日本語", code: "jp" }, fr: { name: "Français", code: "fr" }, de: { name: "Deutsch", code: "de" }, it: { name: "Italiano", code: "it" }, pt: { name: "Português", code: "pt" }, ru: { name: "Русский", code: "ru" }, zh: { name: "中文", code: "cn" }, ar: { name: "العربية", code: "sa" }, hi: { name: "हिन्दी", code: "in" }, vi: { name: "Tiếng Việt", code: "vn" }, tr: { name: "Türkçe", code: "tr" }, nl: { name: "Nederlands", code: "nl" }, pl: { name: "Polski", code: "pl" }, sv: { name: "Svenska", code: "se" }, ko: { name: "한국어", code: "kr" }, th: { name: "ภาษาไทย", code: "th" }, fil: { name: "Filipino", code: "ph" } };
+        const pronunciationPracticeWords = ["안녕하세요", "감사합니다", "미안합니다", "주세요", "사랑해요", "학교", "학생", "선생님", "맛있어요", "얼마예요"];
+        const translations = {
+            en: {
+                app_subtitle: "World-Class Korean Learning Assistant",
+                tab_dictionary: "Dictionary", tab_hangeul: "Hangeul", tab_phrasebook: "Phrases", tab_grammar: "Grammar", tab_culture: "Culture", tab_writing: "Writing", tab_quiz: "Practice", tab_epstopik: "EPS-Topik", tab_conversation: "Conversation", tab_pronunciation: "Pronunciation", tab_my_words: "My Words", tab_progress: "Progress",
+                daily_word_title: "Word of the Day",
+                translate_btn: "Translate",
+                original_word_label: "Original Word", romanization_label: "Romanization", meaning_label: "Meaning", example_sentence_label: "Example Sentence",
+                ai_features_title: "✨ Additional AI Features", generate_sentences_btn: "More Examples", explain_nuance_btn: "Explain Nuance",
+                hangeul_title: "Learn Hangeul", hangeul_subtitle: "Click on a letter to hear its pronunciation.", consonants_title: "Basic Consonants", double_consonants_title: "Double Consonants", vowels_title: "Basic Vowels", diphthongs_title: "Diphthongs",
+                phrasebook_title: "Phrasebook", phrasebook_subtitle: "Useful phrases for daily conversations.",
+                culture_title: "Explore Korean Culture", culture_subtitle: "Ask anything about Korean culture!", culture_placeholder: "e.g., What is Chuseok?", explain_culture_btn: "Explain Culture",
+                grammar_title: "AI Grammar Center", grammar_subtitle: "Ask about particles, sentence patterns, etc.", grammar_placeholder: "e.g., Explain the use of particles -은/는 and -이/가", explain_grammar_btn: "Explain Grammar",
+                writing_title: "Writing Practice", writing_subtitle: "Retype the sentence below correctly.", check_btn: "Check", new_sentence_btn: "New Sentence", correct_message: "Correct!", incorrect_message: "Try again.",
+                quiz_title: "Practice Center", quiz_subtitle: "Test your vocabulary knowledge!", ai_quiz_title: "Smart AI Quiz", ai_quiz_desc: "Enter a topic, and let AI create questions for you.", ai_quiz_placeholder: "Topic (e.g., Animals)",
+                epstopik_title: "EPS-Topik Practice", epstopik_subtitle: "Generate practice questions by topic.", epstopik_placeholder: "e.g., Factory Tools", generate_epstopik_btn: "Generate Questions",
+                custom_quiz_title: "Create Your Own Quiz", custom_quiz_desc: "Add at least 4 words to start your custom quiz.", korean_word_placeholder: "Korean Word", meaning_placeholder: "Meaning", add_word_btn: "Add Word", start_quiz_btn: "Start Quiz",
+                question_label: "Question", score_label: "Score", next_btn: "Next", quiz_complete_title: "Quiz Complete!", final_score_label: "Your Final Score:", new_quiz_btn: "Create New Quiz",
+                conversation_title: "AI Conversation Practice", conversation_subtitle: "Choose a scenario to start practicing.", scenario_coffee: "Ordering Coffee", scenario_coffee_desc: "Order your favorite drink at a cafe.",
+                scenario_greeting: "Introducing Yourself", scenario_greeting_desc: "Greet and introduce yourself to a new friend.", scenario_directions: "Asking for Directions", scenario_directions_desc: "Ask for the way to your destination.",
+                back_btn: "Back", chat_placeholder: "Type your reply...",
+                pronunciation_title: "Pronunciation Practice", pronunciation_subtitle: "Say the word below clearly.", unsupported_browser: "Sorry, your browser does not support this feature. Try using the latest version of Google Chrome.",
+                you_said_label: "You said:", new_word_btn: "Try Another Word", score_excellent: "Excellent!", score_good: "Almost there.", score_retry: "Try Again.", listening: "Listening...",
+                my_words_title: "My Word List", my_words_subtitle: "Words you've saved to learn.", no_words_message: "You haven't saved any words yet.", no_words_desc: "Find a word in the 'Dictionary' tab and click the star icon to save it.",
+                start_flashcard_btn: "Start Flashcard Practice", word_list_btn: "Word List", show_answer_btn: "Show Answer", repeat_btn: "Repeat", remembered_btn: "Remembered",
+                session_complete_title: "Session Complete!", session_complete_desc: "Great work! Keep practicing.", practice_again_btn: "Practice Again",
+                words_added: "Words added", ai_typing: "AI is typing...",
+                progress_title: "Learning Progress", progress_subtitle: "See your learning achievements here.", progress_words: "Saved Words", progress_quizzes: "Quizzes Taken", progress_avg_score: "Average Score", progress_flashcards: "Flashcard Sessions", reset_progress_btn: "Reset Progress",
+            },
+            id: {
+                app_subtitle: "Asisten Belajar Bahasa Korea Mendunia",
+                tab_dictionary: "Kamus", tab_hangeul: "Hangeul", tab_phrasebook: "Frasa", tab_grammar: "Tata Bahasa", tab_culture: "Info Budaya", tab_writing: "Menulis", tab_quiz: "Latihan", tab_epstopik: "Soal EPS-Topik", tab_conversation: "Percakapan", tab_pronunciation: "Pengucapan", tab_my_words: "Kata Saya", tab_progress: "Progres",
+                daily_word_title: "Kata Hari Ini",
+                translate_btn: "Terjemahkan",
+                original_word_label: "Kata Asli", romanization_label: "Romanisasi", meaning_label: "Arti", example_sentence_label: "Contoh Kalimat",
+                ai_features_title: "✨ Fitur AI Tambahan", generate_sentences_btn: "Contoh Lain", explain_nuance_btn: "Jelaskan Nuansa",
+                hangeul_title: "Belajar Hangeul", hangeul_subtitle: "Klik huruf untuk mendengar pengucapannya.", consonants_title: "Konsonan Dasar", double_consonants_title: "Konsonan Rangkap", vowels_title: "Vokal Dasar", diphthongs_title: "Vokal Rangkap",
+                phrasebook_title: "Buku Saku Frasa", phrasebook_subtitle: "Frasa penting untuk percakapan sehari-hari.",
+                culture_title: "Jelajahi Budaya Korea", culture_subtitle: "Tanyakan apa saja tentang budaya Korea!", culture_placeholder: "Contoh: Apa itu Chuseok?", explain_culture_btn: "Jelaskan Budaya",
+                grammar_title: "Pusat Tata Bahasa AI", grammar_subtitle: "Tanya tentang partikel, pola kalimat, dll.", grammar_placeholder: "Contoh: Jelaskan penggunaan partikel -은/는 dan -이/가", explain_grammar_btn: "Jelaskan Tata Bahasa",
+                writing_title: "Latihan Menulis", writing_subtitle: "Ketik ulang kalimat di bawah ini dengan benar.", check_btn: "Periksa", new_sentence_btn: "Kalimat Baru", correct_message: "Benar!", incorrect_message: "Coba lagi.",
+                quiz_title: "Pusat Latihan", quiz_subtitle: "Uji pemahaman kosakatamu!", ai_quiz_title: "Kuis Cerdas AI", ai_quiz_desc: "Masukkan topik, dan biarkan AI membuatkan soal untukmu.", ai_quiz_placeholder: "Topik (cth: Hewan)",
+                epstopik_title: "Latihan Soal EPS-Topik", epstopik_subtitle: "Buat soal latihan berdasarkan topik.", epstopik_placeholder: "Contoh: Alat di Pabrik", generate_epstopik_btn: "Buat Soal",
+                custom_quiz_title: "Buat Kuis Sendiri", custom_quiz_desc: "Tambahkan minimal 4 kata untuk memulai kuis buatanmu.", korean_word_placeholder: "Kata Korea", meaning_placeholder: "Artinya", add_word_btn: "Tambah Kata", start_quiz_btn: "Mulai Kuis",
+                question_label: "Soal", score_label: "Skor", next_btn: "Lanjut", quiz_complete_title: "Kuis Selesai!", final_score_label: "Skor Akhir Anda:", new_quiz_btn: "Buat Kuis Baru",
+                conversation_title: "Latihan Percakapan AI", conversation_subtitle: "Pilih skenario untuk mulai berlatih.", scenario_coffee: "Memesan Kopi", scenario_coffee_desc: "Pesan minuman favoritmu di kafe.",
+                scenario_greeting: "Memperkenalkan Diri", scenario_greeting_desc: "Sapa dan perkenalkan dirimu pada teman baru.", scenario_directions: "Menanyakan Arah", scenario_directions_desc: "Tanyakan jalan ke lokasi tujuanmu.",
+                back_btn: "Kembali", chat_placeholder: "Ketik balasanmu...",
+                pronunciation_title: "Latihan Pengucapan", pronunciation_subtitle: "Ucapkan kata di bawah ini dengan jelas.", unsupported_browser: "Maaf, browser Anda tidak mendukung fitur ini. Coba gunakan Google Chrome versi terbaru.",
+                you_said_label: "Anda mengucapkan:", new_word_btn: "Coba Kata Lain", score_excellent: "Luar Biasa!", score_good: "Hampir Benar.", score_retry: "Coba Lagi.", listening: "Mendengarkan...",
+                my_words_title: "Daftar Kata Saya", my_words_subtitle: "Kata-kata yang kamu simpan untuk dipelajari.", no_words_message: "Kamu belum menyimpan kata apapun.", no_words_desc: "Cari kata di tab 'Kamus' dan klik ikon bintang untuk menyimpannya.",
+                start_flashcard_btn: "Mulai Latihan Flashcard", word_list_btn: "Daftar Kata", show_answer_btn: "Tampilkan Jawaban", repeat_btn: "Ulangi Lagi", remembered_btn: "Sudah Ingat",
+                session_complete_title: "Sesi Selesai!", session_complete_desc: "Kerja bagus! Teruslah berlatih.", practice_again_btn: "Latihan Lagi",
+                words_added: "Kata ditambahkan", ai_typing: "AI sedang mengetik...",
+                progress_title: "Progres Belajar", progress_subtitle: "Lihat pencapaian belajarmu di sini.", progress_words: "Kata Disimpan", progress_quizzes: "Total Kuis", progress_avg_score: "Skor Rata-rata", progress_flashcards: "Sesi Flashcard", reset_progress_btn: "Reset Progres",
+            }
+        };
+
+        const hangeul = {
+            consonants: [
+                { char: 'ㄱ', roman: 'g/k' }, { char: 'ㄴ', roman: 'n' }, { char: 'ㄷ', roman: 'd/t' }, { char: 'ㄹ', roman: 'r/l' },
+                { char: 'ㅁ', roman: 'm' }, { char: 'ㅂ', roman: 'b/p' }, { char: 'ㅅ', roman: 's' }, { char: 'ㅇ', roman: 'ng/-' },
+                { char: 'ㅈ', roman: 'j' }, { char: 'ㅊ', roman: 'ch' }, { char: 'ㅋ', roman: 'k' }, { char: 'ㅌ', roman: 't' },
+                { char: 'ㅍ', roman: 'p' }, { char: 'ㅎ', roman: 'h' }
+            ],
+             doubleConsonants: [
+                { char: 'ㄲ', roman: 'kk' }, { char: 'ㄸ', roman: 'tt' }, { char: 'ㅃ', roman: 'pp' }, { char: 'ㅆ', roman: 'ss' }, { char: 'ㅉ', roman: 'jj' }
+            ],
+            vowels: [
+                { char: 'ㅏ', roman: 'a' }, { char: 'ㅑ', roman: 'ya' }, { char: 'ㅓ', roman: 'eo' }, { char: 'ㅕ', roman: 'yeo' },
+                { char: 'ㅗ', roman: 'o' }, { char: 'ㅛ', roman: 'yo' }, { char: 'ㅜ', roman: 'u' }, { char: 'ㅠ', roman: 'yu' },
+                { char: 'ㅡ', roman: 'eu' }, { char: 'ㅣ', roman: 'i' }
+            ],
+             diphthongs: [
+                { char: 'ㅐ', roman: 'ae' }, { char: 'ㅒ', roman: 'yae' }, { char: 'ㅔ', roman: 'e' }, { char: 'ㅖ', roman: 'ye' },
+                { char: 'ㅘ', roman: 'wa' }, { char: 'ㅙ', roman: 'wae' }, { char: 'ㅚ', roman: 'oe' }, { char: 'ㅝ', roman: 'wo' },
+                { char: 'ㅞ', roman: 'we' }, { char: 'ㅟ', roman: 'wi' }, { char: 'ㅢ', roman: 'ui' }
+            ]
+        };
+        
+        const phrasebook = {
+            greetings: {
+                title: "Sapaan & Dasar",
+                phrases: [
+                    { korean: "안녕하세요", translation: "Halo / Selamat pagi / siang / malam" },
+                    { korean: "감사합니다", translation: "Terima kasih" },
+                    { korean: "죄송합니다", translation: "Maaf" },
+                    { korean: "네", translation: "Ya" },
+                    { korean: "아니요", translation: "Tidak / Bukan" }
+                ]
+            },
+            restaurant: {
+                title: "Di Restoran",
+                phrases: [
+                    { korean: "메뉴판 주세요", translation: "Tolong berikan menu" },
+                    { korean: "이거 주세요", translation: "Tolong berikan yang ini" },
+                    { korean: "계산해 주세요", translation: "Tolong hitung tagihannya" },
+                    { korean: "맛있어요", translation: "Enak" }
+                ]
+            },
+             shopping: {
+                title: "Berbelanja",
+                phrases: [
+                    { korean: "이거 얼마예요?", translation: "Ini harganya berapa?" },
+                    { korean: "너무 비싸요", translation: "Terlalu mahal" },
+                    { korean: "깎아주세요", translation: "Tolong beri diskon" },
+                    { korean: "입어봐도 돼요?", translation: "Bolehkah saya mencobanya?" }
+                ]
+            }
+        };
+
+        let savedWords = [], flashcardDeck = [], customWords = [], quizQuestions = [], conversationHistory = [];
+        let currentLang = 'id', currentWord = "", currentQuestionIndex = 0, score = 0, currentFlashcardIndex = 0;
+        let koreanVoice = null, currentPronunciationWord = "", recognition;
+        let currentWritingSentence = "";
+        let currentEpsTopikQuestions = [];
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        // --- DOM ELEMENT DECLARATIONS ---
+        let mainContainer, errorMessage, tabs, koreanInput, translateBtn, resultContainer, originalWordEl, romanizationEl, translationEl, exampleKoreanEl, exampleTranslationEl, generateSentencesBtn, explainNuanceBtn, extraResultsContainer, customSelect, selectedBtn, selectedFlag, selectedLangText, langOptions, chevronIcon, listenOriginalWordBtn, listenExampleBtn, saveWordBtn, grammarInput, explainGrammarBtn, grammarResultContainer, quizSetupView, quizActiveView, quizResultsView, aiQuizTopic, generateAiQuizBtn, customKoreanWord, customTranslation, addWordBtn, customWordList, startCustomQuizBtn, questionCounterEl, totalQuestionsEl, scoreCounterEl, quizQuestionWordEl, quizOptionsContainer, nextQuestionBtn, finalScoreEl, restartQuizBtn, scenarioSelectionView, chatView, scenarioButtons, chatTitle, chatHistoryEl, suggestionContainer, chatInput, sendChatBtn, backToScenariosBtn, myWordsCounter, wordListContainer, savedWordsListEl, noWordsMessage, startFlashcardBtn, flashcardContainer, backToWordListBtn, flashcardCounterEl, flashcardTotalEl, flashcardEl, flashcardKoreanEl, flashcardTranslationEl, flashcardRomanizationEl, flashcardActionsInitial, showAnswerBtn, flashcardActionsFeedback, repeatBtn, rememberedBtn, flashcardFinishedView, restartFlashcardBtn, pronunciationPracticeContainer, pronunciationUnsupported, recordBtn, recordingStatus, pronunciationWordEl, pronunciationResultContainer, userPronunciationEl, pronunciationScoreEl, newPronunciationWordBtn, themeToggleBtn, themeIconSun, themeIconMoon, uiLanguageBtn, uiLanguageOptions, wordOfTheDayContainer, dailyKoreanEl, dailyTranslationEl, dailyExplanationEl, refreshDailyWordBtn, consonantsGrid, vowelsGrid, doubleConsonantsGrid, diphthongsGrid, progressWordsSaved, progressQuizzesTaken, progressAvgScore, progressFlashcardsDone, resetProgressBtn, writingPracticeWordEl, writingInput, writingResultMessage, checkWritingBtn, newWritingWordBtn, phrasebookContainer, cultureInput, explainCultureBtn, cultureResultContainer, epstopikSetupView, epstopikTopicInput, generateEpstopikBtn, epstopikQuizContainer, epstopikResultContainer;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM ELEMENT ASSIGNMENTS ---
+            mainContainer = document.getElementById('main-container');
+            errorMessage = document.getElementById('error-message');
+            tabs = {
+                dictionary: { btn: document.getElementById('tab-dictionary'), view: document.getElementById('dictionary-view') },
+                hangeul: { btn: document.getElementById('tab-hangeul'), view: document.getElementById('hangeul-view') },
+                phrasebook: { btn: document.getElementById('tab-phrasebook'), view: document.getElementById('phrasebook-view') },
+                grammar: { btn: document.getElementById('tab-grammar'), view: document.getElementById('grammar-view') },
+                culture: { btn: document.getElementById('tab-culture'), view: document.getElementById('culture-view') },
+                writing: { btn: document.getElementById('tab-writing'), view: document.getElementById('writing-view') },
+                quiz: { btn: document.getElementById('tab-quiz'), view: document.getElementById('quiz-view') },
+                epstopik: { btn: document.getElementById('tab-epstopik'), view: document.getElementById('epstopik-view') },
+                conversation: { btn: document.getElementById('tab-conversation'), view: document.getElementById('conversation-view') },
+                pronunciation: { btn: document.getElementById('tab-pronunciation'), view: document.getElementById('pronunciation-view') },
+                myWords: { btn: document.getElementById('tab-my-words'), view: document.getElementById('my-words-view') },
+                progress: { btn: document.getElementById('tab-progress'), view: document.getElementById('progress-view') }
+            };
+            koreanInput = document.getElementById('korean-input');
+            translateBtn = document.getElementById('translate-btn');
+            resultContainer = document.getElementById('result-container');
+            originalWordEl = document.getElementById("original-word");
+            romanizationEl = document.getElementById("romanization");
+            translationEl = document.getElementById("translation");
+            exampleKoreanEl = document.getElementById("example-korean");
+            exampleTranslationEl = document.getElementById("example-translation");
+            generateSentencesBtn = document.getElementById("generate-sentences-btn");
+            explainNuanceBtn = document.getElementById("explain-nuance-btn");
+            extraResultsContainer = document.getElementById("extra-results-container");
+            customSelect = document.getElementById("custom-language-select");
+            selectedBtn = document.getElementById("selected-language-btn");
+            selectedFlag = document.getElementById("selected-flag");
+            selectedLangText = document.getElementById("selected-lang-text");
+            langOptions = document.getElementById("language-options");
+            chevronIcon = selectedBtn.querySelector("i");
+            listenOriginalWordBtn = document.getElementById('listen-original-word-btn');
+            listenExampleBtn = document.getElementById('listen-example-btn');
+            saveWordBtn = document.getElementById('save-word-btn');
+            consonantsGrid = document.getElementById('consonants-grid');
+            vowelsGrid = document.getElementById('vowels-grid');
+            doubleConsonantsGrid = document.getElementById('double-consonants-grid');
+            diphthongsGrid = document.getElementById('diphthongs-grid');
+            phrasebookContainer = document.getElementById('phrasebook-container');
+            grammarInput = document.getElementById("grammar-input");
+            explainGrammarBtn = document.getElementById("explain-grammar-btn");
+            grammarResultContainer = document.getElementById("grammar-result-container");
+            cultureInput = document.getElementById("culture-input");
+            explainCultureBtn = document.getElementById("explain-culture-btn");
+            cultureResultContainer = document.getElementById("culture-result-container");
+            writingPracticeWordEl = document.getElementById('writing-practice-word');
+            writingInput = document.getElementById('writing-input');
+            writingResultMessage = document.getElementById('writing-result-message');
+            checkWritingBtn = document.getElementById('check-writing-btn');
+            newWritingWordBtn = document.getElementById('new-writing-word-btn');
+            quizSetupView = document.getElementById('quiz-setup-view');
+            quizActiveView = document.getElementById('quiz-active-view');
+            quizResultsView = document.getElementById('quiz-results-view');
+            aiQuizTopic = document.getElementById('ai-quiz-topic');
+            generateAiQuizBtn = document.getElementById('generate-ai-quiz-btn');
+            customKoreanWord = document.getElementById('custom-korean-word');
+            customTranslation = document.getElementById('custom-translation');
+            addWordBtn = document.getElementById('add-word-btn');
+            customWordList = document.getElementById('custom-word-list');
+            startCustomQuizBtn = document.getElementById('start-custom-quiz-btn');
+            questionCounterEl = document.getElementById('question-counter');
+            totalQuestionsEl = document.getElementById('total-questions');
+            scoreCounterEl = document.getElementById('score-counter');
+            quizQuestionWordEl = document.getElementById('quiz-question-word');
+            quizOptionsContainer = document.getElementById('quiz-options-container');
+            nextQuestionBtn = document.getElementById('next-question-btn');
+            finalScoreEl = document.getElementById('final-score');
+            restartQuizBtn = document.getElementById('restart-quiz-btn');
+            epstopikSetupView = document.getElementById('epstopik-setup-view');
+            epstopikTopicInput = document.getElementById('epstopik-topic-input');
+            generateEpstopikBtn = document.getElementById('generate-epstopik-btn');
+            epstopikQuizContainer = document.getElementById('epstopik-quiz-container');
+            epstopikResultContainer = document.getElementById('epstopik-result-container');
+            scenarioSelectionView = document.getElementById('scenario-selection-view');
+            chatView = document.getElementById('chat-view');
+            scenarioButtons = document.querySelectorAll('.scenario-btn');
+            chatTitle = document.getElementById('chat-title');
+            chatHistoryEl = document.getElementById('chat-history');
+            suggestionContainer = document.getElementById('suggestion-container');
+            chatInput = document.getElementById('chat-input');
+            sendChatBtn = document.getElementById('send-chat-btn');
+            backToScenariosBtn = document.getElementById('back-to-scenarios-btn');
+            myWordsCounter = document.getElementById('my-words-counter');
+            wordListContainer = document.getElementById('word-list-container');
+            savedWordsListEl = document.getElementById('saved-words-list');
+            noWordsMessage = document.getElementById('no-words-message');
+            startFlashcardBtn = document.getElementById('start-flashcard-btn');
+            flashcardContainer = document.getElementById('flashcard-container');
+            backToWordListBtn = document.getElementById('back-to-word-list-btn');
+            flashcardCounterEl = document.getElementById('flashcard-counter');
+            flashcardTotalEl = document.getElementById('flashcard-total');
+            flashcardEl = document.querySelector('.flashcard');
+            flashcardKoreanEl = document.getElementById('flashcard-korean');
+            flashcardTranslationEl = document.getElementById('flashcard-translation');
+            flashcardRomanizationEl = document.getElementById('flashcard-romanization');
+            flashcardActionsInitial = document.getElementById('flashcard-actions-initial');
+            showAnswerBtn = document.getElementById('show-answer-btn');
+            flashcardActionsFeedback = document.getElementById('flashcard-actions-feedback');
+            repeatBtn = document.getElementById('repeat-btn');
+            rememberedBtn = document.getElementById('remembered-btn');
+            flashcardFinishedView = document.getElementById('flashcard-finished-view');
+            restartFlashcardBtn = document.getElementById('restart-flashcard-btn');
+            pronunciationPracticeContainer = document.getElementById('pronunciation-practice-container');
+            pronunciationUnsupported = document.getElementById('pronunciation-practice-unsupported');
+            recordBtn = document.getElementById('record-btn');
+            recordingStatus = document.getElementById('recording-status');
+            pronunciationWordEl = document.getElementById('pronunciation-word');
+            pronunciationResultContainer = document.getElementById('pronunciation-result-container');
+            userPronunciationEl = document.getElementById('user-pronunciation');
+            pronunciationScoreEl = document.getElementById('pronunciation-score');
+            newPronunciationWordBtn = document.getElementById('new-pronunciation-word-btn');
+            themeToggleBtn = document.getElementById('theme-toggle-btn');
+            themeIconSun = document.getElementById('theme-icon-sun');
+            themeIconMoon = document.getElementById('theme-icon-moon');
+            uiLanguageBtn = document.getElementById('ui-language-btn');
+            uiLanguageOptions = document.getElementById('ui-language-options');
+            wordOfTheDayContainer = document.getElementById('word-of-the-day');
+            dailyKoreanEl = document.getElementById('daily-korean');
+            dailyTranslationEl = document.getElementById('daily-translation');
+            dailyExplanationEl = document.getElementById('daily-explanation');
+            refreshDailyWordBtn = document.getElementById('refresh-daily-word');
+            progressWordsSaved = document.getElementById('progress-words-saved');
+            progressQuizzesTaken = document.getElementById('progress-quizzes-taken');
+            progressAvgScore = document.getElementById('progress-avg-score');
+            progressFlashcardsDone = document.getElementById('progress-flashcards-done');
+            resetProgressBtn = document.getElementById('reset-progress-btn');
+
+            // --- ATTACH EVENT LISTENERS ---
+            Object.keys(tabs).forEach(key => {
+                tabs[key].btn.addEventListener('click', () => {
+                    Object.values(tabs).forEach(tab => { tab.btn.classList.remove('active'); tab.view.style.display = 'none'; });
+                    tabs[key].btn.classList.add('active'); tabs[key].view.style.display = 'block';
+                    if (key === 'myWords') renderSavedWords();
+                    if (key === 'progress') renderProgress();
+                });
+            });
+            translateBtn.addEventListener("click", translate);
+            koreanInput.addEventListener("keypress", event => { if (event.key === "Enter") translate(); });
+            generateSentencesBtn.addEventListener("click", generateMoreSentences);
+            explainNuanceBtn.addEventListener("click", explainNuance);
+            listenOriginalWordBtn.addEventListener('click', () => speak(originalWordEl.textContent));
+            listenExampleBtn.addEventListener('click', () => speak(exampleKoreanEl.textContent));
+            selectedBtn.addEventListener("click", () => { langOptions.classList.toggle("hidden"); chevronIcon.classList.toggle("rotate-180"); });
+            langOptions.addEventListener("click", e => {
+                const li = e.target.closest("li");
+                if (li) {
+                    currentLang = li.dataset.value; const langData = languageMap[currentLang];
+                    selectedFlag.src = `https://flagcdn.com/w20/${langData.code}.png`; selectedLangText.textContent = langData.name;
+                    langOptions.classList.add("hidden"); chevronIcon.classList.remove("rotate-180");
+                }
+            });
+            document.addEventListener("click", e => { if (!customSelect.contains(e.target)) { langOptions.classList.add("hidden"); chevronIcon.classList.remove("rotate-180"); } });
+            explainGrammarBtn.addEventListener("click", getGrammarExplanation);
+            explainCultureBtn.addEventListener("click", getCulturalExplanation);
+            checkWritingBtn.addEventListener('click', checkWriting);
+            newWritingWordBtn.addEventListener('click', loadWritingPractice);
+            writingInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') checkWriting(); });
+            generateAiQuizBtn.addEventListener('click', handleAiQuizGeneration);
+            addWordBtn.addEventListener('click', () => {
+                const korean = customKoreanWord.value.trim(); const translation = customTranslation.value.trim();
+                if (korean && translation) { customWords.push({ koreanWord: korean, correctAnswer: translation }); customKoreanWord.value = ''; customTranslation.value = ''; updateWordList(); customKoreanWord.focus(); }
+            });
+            startCustomQuizBtn.addEventListener('click', () => { const questions = generateQuestionsFromList(customWords); startQuiz(questions); });
+            nextQuestionBtn.addEventListener('click', () => { currentQuestionIndex++; displayQuestion(); });
+            restartQuizBtn.addEventListener('click', () => { quizResultsView.classList.add('hidden'); quizSetupView.classList.remove('hidden'); customWords = []; updateWordList(); });
+            generateEpstopikBtn.addEventListener('click', generateEpsTopikQuiz);
+            scenarioButtons.forEach(btn => { btn.addEventListener('click', () => { const scenario = btn.dataset.scenario; startConversation(scenario); }); });
+            sendChatBtn.addEventListener('click', handleUserMessage);
+            chatInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') handleUserMessage(); });
+            backToScenariosBtn.addEventListener('click', backToScenarios);
+            saveWordBtn.addEventListener('click', handleSaveWord);
+            startFlashcardBtn.addEventListener('click', startFlashcardSession);
+            showAnswerBtn.addEventListener('click', () => { flashcardEl.classList.add('flipped'); flashcardActionsInitial.classList.add('hidden'); flashcardActionsFeedback.classList.remove('hidden'); });
+            backToWordListBtn.addEventListener('click', () => { flashcardContainer.classList.add('hidden'); flashcardFinishedView.classList.add('hidden'); wordListContainer.classList.remove('hidden'); renderSavedWords(); });
+            rememberedBtn.addEventListener('click', () => nextFlashcard(false));
+            repeatBtn.addEventListener('click', () => nextFlashcard(true));
+            restartFlashcardBtn.addEventListener('click', () => { flashcardFinishedView.classList.add('hidden'); wordListContainer.classList.remove('hidden'); renderSavedWords(); });
+            savedWordsListEl.addEventListener('click', (e) => {
+                if (e.target.closest('.delete-word-btn')) { const button = e.target.closest('.delete-word-btn'); const index = parseInt(button.dataset.index, 10); savedWords.splice(index, 1); renderSavedWords(); updateMyWordsCounter(); saveProgress(); }
+            });
+            recordBtn.addEventListener('click', startPronunciationPractice);
+            newPronunciationWordBtn.addEventListener('click', loadNewPronunciationWord);
+            themeToggleBtn.addEventListener('click', toggleTheme);
+            uiLanguageBtn.addEventListener('click', () => uiLanguageOptions.classList.toggle('hidden'));
+            document.querySelectorAll('.ui-lang-option').forEach(option => {
+                option.addEventListener('click', (e) => { e.preventDefault(); setLanguage(e.target.dataset.lang); uiLanguageOptions.classList.add('hidden'); });
+            });
+            document.addEventListener('click', (e) => { if (!uiLanguageBtn.contains(e.target) && !uiLanguageOptions.contains(e.target)) uiLanguageOptions.classList.add('hidden'); });
+            refreshDailyWordBtn.addEventListener('click', () => loadWordOfTheDay(true));
+            resetProgressBtn.addEventListener('click', resetProgress);
+
+
+            // --- INITIALIZE APP ---
+            initializeApp();
+        });
+
+        function initializeApp() {
+            if (GEMINI_API_KEY === "GANTI_DENGAN_API_KEY_ANDA") {
+                mainContainer.innerHTML = `
+                    <div class="text-center p-4">
+                        <h1 class="text-2xl font-bold text-red-600 mb-4"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Konfigurasi Diperlukan</h1>
+                        <p class="text-gray-700">Harap masukkan API Key Gemini Anda di dalam file HTML agar aplikasi dapat berfungsi.</p>
+                        <p class="text-sm text-gray-500 mt-2">Buka file <code>kamus-korea.html</code>, cari variabel <strong>GEMINI_API_KEY</strong>, dan ganti nilainya dengan kunci API Anda yang valid.</p>
+                    </div>
+                `;
+                return;
+            }
+            populateLanguages();
+            populateHangeulCharts();
+            populatePhrasebook();
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+            checkPronunciationSupport();
+            loadNewPronunciationWord();
+            loadWritingPractice();
+            Object.values(tabs).forEach((tab, index) => { if(index !== 0) tab.view.style.display = 'none'; });
+            
+            updateThemeUI();
+            const savedLang = localStorage.getItem('uiLang') || 'id';
+            setLanguage(savedLang);
+            loadWordOfTheDay();
+            loadProgress();
+            
+            // Check for shared quiz in URL is removed as per user request to make quiz interactive
+        }
+
+        // --- HELPER FUNCTIONS ---
+        function showError(message) { errorMessage.textContent = message; errorMessage.classList.remove('hidden'); }
+        function setLoadingState(button, isLoading, loadingText = "Memuat...") {
+            if (isLoading) {
+                button.dataset.originalContent = button.innerHTML; button.disabled = true;
+                let spinnerClass = button.offsetWidth < 150 && button.offsetHeight < 50 ? 'spinner-sm' : 'spinner';
+                let textSpan = (loadingText && button.offsetWidth > 60) ? `<span data-key="loading_text">${loadingText}</span>` : '';
+                button.innerHTML = `<div class="${spinnerClass}" style="border-top-color: white; margin-right: ${textSpan ? '8px' : '0'};"></div>${textSpan}`;
+                button.classList.add('flex', 'items-center', 'justify-center');
+            } else {
+                if (button.dataset.originalContent) button.innerHTML = button.dataset.originalContent;
+                button.disabled = false; delete button.dataset.originalContent;
+                button.classList.remove('flex', 'items-center', 'justify-center');
+            }
+        }
+        async function callGemini(prompt) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${GEMINI_API_KEY}`;
+            const payload = { contents: [{ parts: [{ text: prompt }] }] };
+            const response = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+            const result = await response.json();
+            if (!response.ok) { const errorDetails = result?.error?.message || "Tidak ada detail tambahan."; console.error("API Error Response:", result); throw new Error(`Kesalahan API (${response.status}): ${errorDetails}`); }
+            const candidate = result.candidates?.[0];
+            if (!candidate || !candidate.content?.parts?.[0]?.text) {
+                if (result.promptFeedback?.blockReason) throw new Error(`Permintaan diblokir: ${result.promptFeedback.blockReason}`);
+                if (candidate?.finishReason && candidate.finishReason !== 'STOP') throw new Error(`Proses AI berhenti: ${candidate.finishReason}`);
+                throw new Error("Gagal mendapatkan respons dari AI (konten kosong).");
+            }
+            return candidate.content.parts[0].text;
+        }
+        function parseJsonFromAiResponse(rawText) { const jsonMatch = rawText.match(/\{[\s\S]*\}/); if (!jsonMatch) { console.error("Invalid response from AI:", rawText); throw new Error("Respons AI tidak valid."); } return JSON.parse(jsonMatch[0]); }
+        function levenshtein(s1, s2) { if (!s1 || !s2) return (s1 || s2).length; var s1_len = s1.length, s2_len = s2.length; if (s1_len === 0) return s2_len; if (s2_len === 0) return s1_len; var T = [], i, j; for (i = 0; i <= s1_len; i++) T[i] = [i]; for (j = 0; j <= s2_len; j++) T[0][j] = j; for (i = 1; i <= s1_len; i++) for (j = 1; j <= s2_len; j++) T[i][j] = Math.min(T[i - 1][j] + 1, T[i][j - 1] + 1, T[i - 1][j - 1] + (s1[i - 1] !== s2[j - 1])); return T[s1_len][s2_len]; }
+
+        // --- THEME & LANGUAGE FUNCTIONS ---
+        function updateThemeUI() {
+            const isDark = document.documentElement.classList.contains('dark');
+            if (isDark) {
+                themeIconSun.classList.add('hidden');
+                themeIconMoon.classList.remove('hidden');
+            } else {
+                themeIconSun.classList.remove('hidden');
+                themeIconMoon.classList.add('hidden');
+            }
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            updateThemeUI();
+        }
+        function setLanguage(lang) {
+            localStorage.setItem('uiLang', lang); document.documentElement.lang = lang;
+            const langStrings = translations[lang];
+            document.querySelectorAll('[data-key]').forEach(element => {
+                const key = element.dataset.key;
+                if (langStrings && langStrings[key]) {
+                    if (element.placeholder !== undefined) element.placeholder = langStrings[key];
+                    else element.textContent = langStrings[key];
+                }
+            });
+            const targetLangData = languageMap[lang];
+            if(targetLangData) {
+                currentLang = lang;
+                if(selectedFlag) selectedFlag.src = `https://flagcdn.com/w20/${targetLangData.code}.png`;
+                if(selectedLangText) selectedLangText.textContent = targetLangData.name;
+            }
+        }
+        
+        // --- WORD OF THE DAY ---
+        async function loadWordOfTheDay(forceRefresh = false) {
+            const today = new Date().toISOString().split('T')[0];
+            const savedWord = JSON.parse(localStorage.getItem('wordOfTheDay'));
+
+            if (!forceRefresh && savedWord && savedWord.date === today) {
+                displayWordOfTheDay(savedWord.data);
+                return;
+            }
+            
+            try {
+                const uiLang = localStorage.getItem('uiLang') || 'id';
+                const fullLanguageName = languageMap[uiLang].name;
+                const prompt = `Give me one common and useful Korean expression for a "Word of the Day" feature. Provide it as a JSON object with keys: "korean", "translation" in ${fullLanguageName}, and a short, one-sentence "explanation" in ${fullLanguageName} about its usage context. Return only the JSON object.`;
+                const rawText = await callGemini(prompt);
+                const data = parseJsonFromAiResponse(rawText);
+
+                localStorage.setItem('wordOfTheDay', JSON.stringify({ date: today, data: data }));
+                displayWordOfTheDay(data);
+            } catch (error) {
+                console.error("Failed to fetch Word of the Day:", error);
+                wordOfTheDayContainer.classList.add('hidden');
+            }
+        }
+        
+        function displayWordOfTheDay(data) {
+            dailyKoreanEl.textContent = data.korean;
+            dailyTranslationEl.textContent = data.translation;
+            dailyExplanationEl.textContent = data.explanation;
+            wordOfTheDayContainer.classList.remove('hidden');
+            wordOfTheDayContainer.classList.add('animate-fade-in');
+        }
+
+
+        // --- HANGEUL & PHRASEBOOK FUNCTIONS ---
+        function populateHangeulCharts() {
+            const createCharButton = (charData) => {
+                const btn = document.createElement('button');
+                btn.className = 'hangeul-char-btn flex flex-col items-center justify-center p-2 bg-gray-100 dark:bg-gray-700 rounded-lg hover:bg-indigo-100 dark:hover:bg-indigo-800 transition-colors';
+                btn.innerHTML = `<span class="text-3xl korean-text font-bold text-gray-800 dark:text-gray-100">${charData.char}</span><span class="text-xs text-gray-500 dark:text-gray-400">${charData.roman}</span>`;
+                btn.onclick = () => speak(charData.char);
+                return btn;
+            };
+            hangeul.consonants.forEach(c => consonantsGrid.appendChild(createCharButton(c)));
+            hangeul.doubleConsonants.forEach(c => doubleConsonantsGrid.appendChild(createCharButton(c)));
+            hangeul.vowels.forEach(v => vowelsGrid.appendChild(createCharButton(v)));
+            hangeul.diphthongs.forEach(v => diphthongsGrid.appendChild(createCharButton(v)));
+        }
+        
+        function populatePhrasebook() {
+            for (const category in phrasebook) {
+                const section = document.createElement('div');
+                const title = document.createElement('h3');
+                title.className = 'font-bold text-lg text-indigo-700 dark:text-indigo-300 mb-2';
+                title.textContent = phrasebook[category].title;
+                section.appendChild(title);
+
+                const list = document.createElement('div');
+                list.className = 'space-y-2';
+                phrasebook[category].phrases.forEach(phrase => {
+                    const item = document.createElement('div');
+                    item.className = 'p-3 bg-gray-100 dark:bg-gray-700 rounded-lg cursor-pointer hover:bg-indigo-100 dark:hover:bg-indigo-800 transition-colors';
+                    item.onclick = () => speak(phrase.korean);
+                    item.innerHTML = `
+                        <p class="korean-text font-semibold text-gray-800 dark:text-gray-100">${phrase.korean}</p>
+                        <p class="text-sm text-gray-600 dark:text-gray-400">${phrase.translation}</p>
+                    `;
+                    list.appendChild(item);
+                });
+                section.appendChild(list);
+                phrasebookContainer.appendChild(section);
+            }
+        }
+
+
+        // --- AUDIO & PRONUNCIATION FUNCTIONS ---
+        function loadVoices() { const voices = window.speechSynthesis.getVoices(); koreanVoice = voices.find(voice => voice.lang === 'ko-KR') || voices.find(voice => voice.lang.startsWith('ko')); }
+        function speak(text) { if (!text || typeof text !== 'string' || text.trim() === '') return; if (speechSynthesis.speaking) speechSynthesis.cancel(); const utterance = new SpeechSynthesisUtterance(text); if (koreanVoice) utterance.voice = koreanVoice; else utterance.lang = 'ko-KR'; utterance.rate = 0.9; window.speechSynthesis.speak(utterance); }
+        function checkPronunciationSupport() {
+            if (!SpeechRecognition) {
+                pronunciationPracticeContainer.classList.add('hidden'); pronunciationUnsupported.classList.remove('hidden'); tabs.pronunciation.btn.disabled = true; tabs.pronunciation.btn.style.opacity = '0.5'; tabs.pronunciation.btn.title = 'Fitur tidak didukung di browser ini';
+            } else {
+                recognition = new SpeechRecognition(); recognition.continuous = false; recognition.lang = 'ko-KR'; recognition.interimResults = false; recognition.maxAlternatives = 1;
+                recognition.onstart = () => { recordingStatus.textContent = translations[localStorage.getItem('uiLang') || 'id'].listening || 'Mendengarkan...'; recordBtn.classList.add('recording'); recordBtn.disabled = true; };
+                recognition.onend = () => { recordingStatus.innerHTML = '&nbsp;'; recordBtn.classList.remove('recording'); recordBtn.disabled = false; };
+                recognition.onerror = (event) => {
+                    if (event.error === 'not-allowed') {
+                        recordingStatus.textContent = 'Izin mikrofon ditolak.';
+                    } else {
+                        recordingStatus.textContent = `Error: ${event.error}`;
+                    }
+                    recordBtn.disabled = false;
+                };
+                recognition.onresult = (event) => { const speechResult = event.results[0][0].transcript; displayPronunciationResult(speechResult); };
+            }
+        }
+        function loadNewPronunciationWord() { pronunciationResultContainer.classList.add('hidden'); const randomIndex = Math.floor(Math.random() * pronunciationPracticeWords.length); currentPronunciationWord = pronunciationPracticeWords[randomIndex]; pronunciationWordEl.textContent = currentPronunciationWord; }
+        function startPronunciationPractice() { if (!recognition) return; pronunciationResultContainer.classList.add('hidden'); try { recognition.start(); } catch(e) { console.error("Speech Recognition Error:", e); } }
+        function displayPronunciationResult(userSpeech) {
+            userPronunciationEl.textContent = userSpeech; const distance = levenshtein(currentPronunciationWord, userSpeech); const maxLength = Math.max(currentPronunciationWord.length, userSpeech.length); const similarity = ((maxLength - distance) / maxLength) * 100;
+            pronunciationScoreEl.classList.remove('text-green-600', 'text-yellow-600', 'text-red-600', 'dark:text-green-400', 'dark:text-yellow-400', 'dark:text-red-400');
+            const lang = localStorage.getItem('uiLang') || 'id';
+            if (similarity >= 80) { pronunciationScoreEl.textContent = `${translations[lang].score_excellent || 'Luar Biasa!'} (${similarity.toFixed(0)}%)`; pronunciationScoreEl.classList.add('text-green-600', 'dark:text-green-400'); } 
+            else if (similarity >= 50) { pronunciationScoreEl.textContent = `${translations[lang].score_good || 'Hampir Benar.'} (${similarity.toFixed(0)}%)`; pronunciationScoreEl.classList.add('text-yellow-600', 'dark:text-yellow-400'); } 
+            else { pronunciationScoreEl.textContent = `${translations[lang].score_retry || 'Coba Lagi.'} (${similarity.toFixed(0)}%)`; pronunciationScoreEl.classList.add('text-red-600', 'dark:text-red-400'); }
+            pronunciationResultContainer.classList.remove('hidden');
+        }
+
+        // --- WRITING FUNCTIONS ---
+        function loadWritingPractice() {
+            const practiceSentences = ["저는 학생입니다", "이것은 무엇입니까?", "한국어를 공부합니다", "만나서 반갑습니다", "이름이 뭐예요?"];
+            const randomIndex = Math.floor(Math.random() * practiceSentences.length);
+            currentWritingSentence = practiceSentences[randomIndex];
+            writingPracticeWordEl.textContent = currentWritingSentence;
+            writingInput.value = "";
+            writingResultMessage.innerHTML = "&nbsp;";
+        }
+        function checkWriting() {
+            const userInput = writingInput.value.trim();
+            const lang = localStorage.getItem('uiLang') || 'id';
+            if (userInput === currentWritingSentence) {
+                writingResultMessage.textContent = translations[lang].correct_message || "Benar!";
+                writingResultMessage.className = "text-center h-6 text-green-600 dark:text-green-400 font-semibold";
+            } else {
+                writingResultMessage.textContent = translations[lang].incorrect_message || "Coba lagi.";
+                writingResultMessage.className = "text-center h-6 text-red-600 dark:text-red-400 font-semibold";
+            }
+        }
+
+        // --- DICTIONARY FUNCTIONS ---
+        function populateLanguages() { langOptions.innerHTML = ""; for (const [langCode, langData] of Object.entries(languageMap)) { const li = document.createElement("li"); li.className = "px-4 py-3 hover:bg-gray-100 dark:hover:bg-gray-600 cursor-pointer flex items-center transition-colors duration-200"; li.dataset.value = langCode; li.innerHTML = `<img src="https://flagcdn.com/w20/${langData.code}.png" alt="Bendera ${langData.name}" class="w-6 h-auto mr-3 rounded-sm shadow-sm"><span class="text-gray-700 dark:text-gray-200">${langData.name}</span>`; langOptions.appendChild(li); } }
+        async function translate() {
+            const word = koreanInput.value.trim(); if (!word) { showError("Silakan masukkan kata Korea."); return; }
+            currentWord = word; const fullLanguageName = languageMap[currentLang].name;
+            resultContainer.classList.add("hidden"); errorMessage.classList.add("hidden"); extraResultsContainer.classList.add("hidden"); extraResultsContainer.innerHTML = "";
+            setLoadingState(translateBtn, true, "Menerjemahkan...");
+            try {
+                const prompt = `For the Korean word "${word}", provide a JSON object with: "romanization", "translation" in ${fullLanguageName}, "exampleKorean", and "exampleTranslation" in ${fullLanguageName}. Return only the JSON object.`;
+                const rawText = await callGemini(prompt); const data = parseJsonFromAiResponse(rawText);
+                originalWordEl.textContent = word; romanizationEl.textContent = data.romanization || "N/A"; translationEl.textContent = data.translation || "N/A"; exampleKoreanEl.textContent = data.exampleKorean || "N/A"; exampleTranslationEl.textContent = data.exampleTranslation || "N/A";
+                resultContainer.classList.add('animate-fade-in'); resultContainer.classList.remove("hidden");
+                updateSaveButtonState();
+            } catch (error) { showError(`Terjadi kesalahan: ${error.message}`); } finally { setLoadingState(translateBtn, false); }
+        }
+        async function generateMoreSentences() {
+            if (!currentWord) return; const fullLanguageName = languageMap[currentLang].name;
+            setLoadingState(generateSentencesBtn, true, "Membuat..."); extraResultsContainer.innerHTML = '';
+            try {
+                const prompt = `For "${currentWord}", create a JSON object with a key "sentences" containing 3 unique example sentences. Each object should have "korean" and "translation" in ${fullLanguageName}. Return only JSON.`;
+                const rawText = await callGemini(prompt); const data = parseJsonFromAiResponse(rawText);
+                if (data && Array.isArray(data.sentences)) { let html = `<h4 class="font-bold text-gray-800 dark:text-gray-200 mb-2">${translations[localStorage.getItem('uiLang') || 'id'].generate_sentences_btn}:</h4><ul class="space-y-3 list-decimal list-inside">`; data.sentences.forEach(item => { html += `<li class="text-gray-700 dark:text-gray-300"><span class="korean-text">${item.korean}</span><br><em class="text-sm text-gray-500 dark:text-gray-400">${item.translation}</em></li>`; }); html += '</ul>'; extraResultsContainer.innerHTML = html; extraResultsContainer.classList.remove('hidden'); } 
+                else { throw new Error("Respons AI tidak memiliki format yang diharapkan."); }
+            } catch (error) { showError(`Gagal membuat kalimat: ${error.message}`); } finally { setLoadingState(generateSentencesBtn, false); }
+        }
+        async function explainNuance() {
+            if (!currentWord) return; const fullLanguageName = languageMap[currentLang].name;
+            setLoadingState(explainNuanceBtn, true, "Menjelaskan..."); extraResultsContainer.innerHTML = '';
+            try {
+                const prompt = `As a friendly Korean tutor, explain the nuance of "${currentWord}" in ${fullLanguageName}. Use simple paragraph tags.`;
+                const explanation = await callGemini(prompt);
+                extraResultsContainer.innerHTML = `<h4 class="font-bold text-gray-800 dark:text-gray-200 mb-2">${translations[localStorage.getItem('uiLang') || 'id'].explain_nuance_btn}:</h4><div class="prose prose-sm max-w-none text-gray-700 dark:text-gray-300">${explanation}</div>`;
+                extraResultsContainer.classList.remove('hidden');
+            } catch (error) { showError(`Gagal menjelaskan nuansa: ${error.message}`); } finally { setLoadingState(explainNuanceBtn, false); }
+        }
+        function updateSaveButtonState() { const isSaved = savedWords.some(w => w.korean === currentWord); if (isSaved) { saveWordBtn.innerHTML = '<i class="fa-solid fa-star text-yellow-500"></i>'; saveWordBtn.title = 'Hapus dari Kata Saya'; } else { saveWordBtn.innerHTML = '<i class="fa-regular fa-star"></i>'; saveWordBtn.title = 'Simpan ke Kata Saya'; } }
+        function handleSaveWord() { const existingWordIndex = savedWords.findIndex(w => w.korean === currentWord); if (existingWordIndex > -1) savedWords.splice(existingWordIndex, 1); else { savedWords.push({ korean: originalWordEl.textContent, translation: translationEl.textContent, romanization: romanizationEl.textContent }); } updateSaveButtonState(); updateMyWordsCounter(); saveProgress(); }
+
+        // --- GRAMMAR, CULTURE, QUIZ, CONVERSATION, MY WORDS, PROGRESS FUNCTIONS ---
+        async function getGrammarExplanation() {
+            const question = grammarInput.value.trim(); if (!question) { showError("Silakan masukkan pertanyaan tata bahasa."); return; } const fullLanguageName = languageMap[currentLang].name;
+            grammarResultContainer.classList.add("hidden"); errorMessage.classList.add("hidden"); setLoadingState(explainGrammarBtn, true, "Menjelaskan...");
+            try {
+                const prompt = `As an expert Korean tutor, explain "${question}" in ${fullLanguageName}. Use HTML like <p>, <strong>, <ul>, <li>. Provide 2 examples.`;
+                const explanation = await callGemini(prompt);
+                grammarResultContainer.innerHTML = `<div class="prose prose-sm max-w-none text-gray-700 dark:text-gray-300">${explanation}</div>`;
+                grammarResultContainer.classList.add('animate-fade-in'); grammarResultContainer.classList.remove("hidden");
+            } catch (error) { showError(`Gagal menjelaskan tata bahasa: ${error.message}`); } finally { setLoadingState(explainGrammarBtn, false); }
+        }
+        async function getCulturalExplanation() {
+            const question = cultureInput.value.trim(); if (!question) { showError("Silakan masukkan pertanyaan budaya."); return; } const fullLanguageName = languageMap[currentLang].name;
+            cultureResultContainer.classList.add("hidden"); errorMessage.classList.add("hidden"); setLoadingState(explainCultureBtn, true, "Menjelaskan...");
+            try {
+                const prompt = `As a friendly guide to Korean culture, explain "${question}" in ${fullLanguageName}. Use simple paragraph tags.`;
+                const explanation = await callGemini(prompt);
+                cultureResultContainer.innerHTML = `<div class="prose prose-sm max-w-none text-gray-700 dark:text-gray-300">${explanation}</div>`;
+                cultureResultContainer.classList.add('animate-fade-in'); cultureResultContainer.classList.remove("hidden");
+            } catch (error) { showError(`Gagal menjelaskan budaya: ${error.message}`); } finally { setLoadingState(explainCultureBtn, false); }
+        }
+        function startQuiz(questions) { quizQuestions = questions; currentQuestionIndex = 0; score = 0; quizSetupView.classList.add('hidden'); quizResultsView.classList.add('hidden'); quizActiveView.classList.remove('hidden'); displayQuestion(); }
+        function displayQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) { showResults(); return; }
+            nextQuestionBtn.className = 'w-full bg-gray-500 text-white font-bold py-3 rounded-xl hover:bg-gray-600 active:scale-95 transition-all shadow-lg mt-4 hidden';
+            const currentQuestion = quizQuestions[currentQuestionIndex];
+            questionCounterEl.textContent = currentQuestionIndex + 1; totalQuestionsEl.textContent = quizQuestions.length; scoreCounterEl.textContent = score;
+            quizQuestionWordEl.textContent = currentQuestion.koreanWord; quizOptionsContainer.innerHTML = '';
+            currentQuestion.options.forEach(option => { const button = document.createElement('button'); button.textContent = option; button.className = 'option-btn w-full bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-200 font-semibold p-3 rounded-lg border-2 border-gray-200 dark:border-gray-600'; button.onclick = () => checkAnswer(option, button); quizOptionsContainer.appendChild(button); });
+        }
+        function checkAnswer(selectedAnswer, button) {
+            const currentQuestion = quizQuestions[currentQuestionIndex]; const isCorrect = selectedAnswer === currentQuestion.correctAnswer;
+            Array.from(quizOptionsContainer.children).forEach(btn => { 
+                btn.disabled = true; 
+                if(btn.textContent === currentQuestion.correctAnswer) {
+                    btn.classList.add('correct');
+                }
+            });
+            if (isCorrect) { 
+                score++; 
+                scoreCounterEl.textContent = score; 
+                button.classList.add('correct'); 
+            } else { 
+                button.classList.add('incorrect'); 
+            }
+            nextQuestionBtn.classList.remove('hidden');
+            nextQuestionBtn.classList.remove('bg-gray-500', 'hover:bg-gray-600');
+            nextQuestionBtn.classList.add('bg-green-500', 'hover:bg-green-600');
+        }
+        function showResults() { 
+            quizActiveView.classList.add('hidden'); quizResultsView.classList.remove('hidden'); finalScoreEl.textContent = `${score} / ${quizQuestions.length}`; 
+            // Save Progress
+            const progress = getProgress();
+            const newTotalScore = (progress.averageScore * progress.quizzesTaken) + (score / quizQuestions.length * 100);
+            progress.quizzesTaken += 1;
+            progress.averageScore = newTotalScore / progress.quizzesTaken;
+            saveProgress(progress);
+        }
+        async function handleAiQuizGeneration() {
+            const topic = aiQuizTopic.value.trim(); if (!topic) { showError("Silakan masukkan topik kuis."); return; }
+            setLoadingState(generateAiQuizBtn, true, null); errorMessage.classList.add('hidden');
+            try {
+                const fullLanguageName = languageMap[currentLang].name; const prompt = `Create a 5-question multiple-choice quiz on "${topic}". Generate a JSON object with key "questions". Each question needs "koreanWord", "options" (array of 4 ${fullLanguageName} words), and "correctAnswer". Only return JSON.`;
+                const rawText = await callGemini(prompt); const data = parseJsonFromAiResponse(rawText);
+                if (data && Array.isArray(data.questions) && data.questions.length > 0) startQuiz(data.questions);
+                else throw new Error("Format respons AI untuk kuis tidak valid.");
+            } catch (error) { showError(`Gagal membuat kuis AI: ${error.message}`); } finally { setLoadingState(generateAiQuizBtn, false); }
+        }
+        function generateQuestionsFromList(wordList) {
+            const shuffledList = [...wordList].sort(() => 0.5 - Math.random());
+            return shuffledList.map(wordObj => {
+                const correctAnswer = wordObj.correctAnswer;
+                const distractors = wordList.filter(w => w.correctAnswer !== correctAnswer).sort(() => 0.5 - Math.random()).slice(0, 3).map(w => w.correctAnswer);
+                const options = [correctAnswer, ...distractors].sort(() => 0.5 - Math.random());
+                return { koreanWord: wordObj.koreanWord, options: options, correctAnswer: correctAnswer };
+            });
+        }
+        function updateWordList() { customWordList.innerHTML = `<span data-key="words_added">${translations[localStorage.getItem('uiLang') || 'id'].words_added || 'Kata ditambahkan'}:</span> <strong>${customWords.length}</strong>`; startCustomQuizBtn.disabled = customWords.length < 4; }
+        async function startConversation(scenario) {
+            scenarioSelectionView.classList.add('hidden'); chatView.classList.remove('hidden');
+            chatTitle.textContent = scenario; chatHistoryEl.innerHTML = `<div class="self-center text-sm text-gray-500 dark:text-gray-400">${translations[localStorage.getItem('uiLang') || 'id'].ai_typing || 'AI sedang mengetik...'}</div>`; suggestionContainer.innerHTML = ""; conversationHistory = [];
+            try {
+                const fullLanguageName = languageMap[currentLang].name;
+                const persona = scenario === "Memesan Kopi" ? "seorang barista" : (scenario === "Memperkenalkan Diri" ? "seseorang yang baru ditemui" : "seorang pejalan kaki");
+                const prompt = `Role-play as a ${persona} in Korea. Start a conversation for the "${scenario}" scenario. Provide your first line in JSON with: "botReplyKorean", "botReplyTranslation" in ${fullLanguageName}, "romanization", and "userSuggestions" (array of 3 simple replies). Respond only with the valid JSON object.`;
+                const rawText = await callGemini(prompt); const data = parseJsonFromAiResponse(rawText);
+                conversationHistory.push({ role: 'bot', text: data.botReplyKorean });
+                chatHistoryEl.innerHTML = ''; displayBotMessage(data);
+            } catch(error) { showError(`Gagal memulai percakapan: ${error.message}`); backToScenarios(); }
+        }
+        function displayBotMessage(data) {
+            const botBubble = document.createElement('div'); botBubble.className = 'chat-bubble bot-bubble animate-fade-in text-gray-800 dark:text-gray-200';
+            botBubble.innerHTML = `<p class="korean-text font-semibold">${data.botReplyKorean}</p><p class="text-xs text-gray-500 dark:text-gray-400 italic mt-1">${data.romanization}</p><p class="text-sm text-gray-600 dark:text-gray-300 mt-2">${data.botReplyTranslation}</p>`;
+            const listenBtn = document.createElement('button'); listenBtn.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; listenBtn.className = "text-indigo-500 hover:text-indigo-700 transition-colors text-sm ml-2"; listenBtn.onclick = () => speak(data.botReplyKorean);
+            const pKorean = botBubble.querySelector('.korean-text'); pKorean.parentNode.insertBefore(listenBtn, pKorean.nextSibling);
+            chatHistoryEl.appendChild(botBubble); chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight; suggestionContainer.innerHTML = '';
+            if (data.userSuggestions && Array.isArray(data.userSuggestions)) {
+                data.userSuggestions.forEach(suggestion => { const suggBtn = document.createElement('button'); suggBtn.textContent = suggestion; suggBtn.className = 'suggestion-btn korean-text bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200 text-sm px-3 py-1 rounded-full whitespace-nowrap hover:bg-gray-300 dark:hover:bg-gray-500'; suggBtn.onclick = () => { chatInput.value = suggestion; handleUserMessage(); }; suggestionContainer.appendChild(suggBtn); });
+            }
+        }
+        async function handleUserMessage() {
+            const userText = chatInput.value.trim(); if (!userText) return; chatInput.value = ''; suggestionContainer.innerHTML = '';
+            const userBubble = document.createElement('div'); userBubble.className = 'chat-bubble user-bubble animate-fade-in'; userBubble.innerHTML = `<p class="korean-text">${userText}</p>`;
+            chatHistoryEl.appendChild(userBubble); chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
+            conversationHistory.push({ role: 'user', text: userText });
+            const thinkingBubble = document.createElement('div'); thinkingBubble.className = 'self-center text-sm text-gray-500 dark:text-gray-400'; thinkingBubble.textContent = 'AI sedang mengetik...';
+            chatHistoryEl.appendChild(thinkingBubble); chatHistoryEl.scrollTop = chatHistoryEl.scrollHeight;
+            try {
+                const fullLanguageName = languageMap[currentLang].name;
+                const persona = chatTitle.textContent === "Memesan Kopi" ? "seorang barista" : (chatTitle.textContent === "Memperkenalkan Diri" ? "seseorang yang baru ditemui" : "seorang pejalan kaki");
+                let historyPrompt = ""; conversationHistory.forEach(msg => { historyPrompt += `${msg.role === 'bot' ? 'AI' : 'User'}: ${msg.text}\n`; });
+                const prompt = `Role-play as a ${persona}. Continue conversation based on history:\n${historyPrompt}\nYour response must be JSON with "botReplyKorean", "botReplyTranslation" in ${fullLanguageName}, "romanization", and "userSuggestions" array. Only return JSON.`;
+                const rawText = await callGemini(prompt); const data = parseJsonFromAiResponse(rawText);
+                thinkingBubble.remove(); conversationHistory.push({ role: 'bot', text: data.botReplyKorean }); displayBotMessage(data);
+            } catch (error) { thinkingBubble.textContent = `Error: ${error.message}`; }
+        }
+        function backToScenarios() { chatView.classList.add('hidden'); scenarioSelectionView.classList.remove('hidden'); }
+        function updateMyWordsCounter() { if (savedWords.length > 0) { myWordsCounter.textContent = savedWords.length; myWordsCounter.classList.remove('hidden'); } else { myWordsCounter.classList.add('hidden'); } }
+        function renderSavedWords() {
+            savedWordsListEl.innerHTML = '';
+            if (savedWords.length === 0) { noWordsMessage.style.display = 'block'; startFlashcardBtn.classList.add('hidden'); savedWordsListEl.classList.add('hidden'); } 
+            else { noWordsMessage.style.display = 'none'; startFlashcardBtn.classList.remove('hidden'); savedWordsListEl.classList.remove('hidden');
+                savedWords.forEach((word, index) => { const li = document.createElement('li'); li.className = 'flex items-center justify-between p-3 bg-white dark:bg-gray-700 rounded-lg border border-gray-200 dark:border-gray-600'; li.innerHTML = `<div><p class="font-bold korean-text text-gray-800 dark:text-gray-200">${word.korean}</p><p class="text-sm text-gray-600 dark:text-gray-400">${word.translation}</p></div><button data-index="${index}" class="delete-word-btn text-gray-400 hover:text-red-500 text-sm"><i class="fa-solid fa-trash"></i></button>`; savedWordsListEl.appendChild(li); });
+            }
+        }
+        function startFlashcardSession() {
+            if (savedWords.length === 0) return; flashcardDeck = [...savedWords].sort(() => 0.5 - Math.random()); currentFlashcardIndex = 0;
+            wordListContainer.classList.add('hidden'); flashcardFinishedView.classList.add('hidden'); flashcardContainer.classList.remove('hidden'); displayFlashcard();
+        }
+        function displayFlashcard() {
+            if (currentFlashcardIndex >= flashcardDeck.length) { showFlashcardFinished(); return; }
+            const card = flashcardDeck[currentFlashcardIndex];
+            flashcardEl.classList.remove('flipped'); flashcardActionsInitial.classList.remove('hidden'); flashcardActionsFeedback.classList.add('hidden');
+            flashcardCounterEl.textContent = currentFlashcardIndex + 1; flashcardTotalEl.textContent = flashcardDeck.length;
+            flashcardKoreanEl.textContent = card.korean; flashcardTranslationEl.textContent = card.translation; flashcardRomanizationEl.textContent = card.romanization;
+        }
+        function nextFlashcard(isRepeat) { if (isRepeat) flashcardDeck.push(flashcardDeck[currentFlashcardIndex]); currentFlashcardIndex++; displayFlashcard(); }
+        function showFlashcardFinished() { 
+            flashcardContainer.classList.add('hidden'); 
+            flashcardFinishedView.classList.remove('hidden');
+            const progress = getProgress();
+            progress.flashcardSessions += 1;
+            saveProgress(progress);
+        }
+
+        // --- PROGRESS FUNCTIONS ---
+        function getProgress() {
+            const progress = localStorage.getItem('learningProgress');
+            return progress ? JSON.parse(progress) : {
+                quizzesTaken: 0,
+                averageScore: 0,
+                flashcardSessions: 0,
+                savedWords: []
+            };
+        }
+        function saveProgress(progress) {
+            if(progress) {
+                localStorage.setItem('learningProgress', JSON.stringify(progress));
+            } else {
+                const currentProgress = getProgress();
+                currentProgress.savedWords = savedWords;
+                localStorage.setItem('learningProgress', JSON.stringify(currentProgress));
+            }
+        }
+        function loadProgress() {
+            const progress = getProgress();
+            savedWords = progress.savedWords;
+            updateMyWordsCounter();
+        }
+        function renderProgress() {
+            const progress = getProgress();
+            progressWordsSaved.textContent = savedWords.length;
+            progressQuizzesTaken.textContent = progress.quizzesTaken;
+            progressAvgScore.textContent = `${progress.averageScore.toFixed(0)}%`;
+            progressFlashcardsDone.textContent = progress.flashcardSessions;
+        }
+        function resetProgress() {
+            if(confirm('Apakah Anda yakin ingin mereset semua progres belajar Anda? Aksi ini tidak dapat dibatalkan.')) {
+                const freshProgress = { quizzesTaken: 0, averageScore: 0, flashcardSessions: 0, savedWords: [] };
+                saveProgress(freshProgress);
+                savedWords = [];
+                updateMyWordsCounter();
+                renderProgress();
+            }
+        }
+
+        // --- EPS-TOPIK FUNCTIONS ---
+        async function generateEpsTopikQuiz() {
+            const topic = epstopikTopicInput.value.trim();
+            if (!topic) {
+                showError("Silakan masukkan topik untuk soal EPS-Topik.");
+                return;
+            }
+            setLoadingState(generateEpstopikBtn, true, "Membuat soal...");
+            errorMessage.classList.add('hidden');
+            epstopikQuizContainer.innerHTML = '';
+            epstopikResultContainer.classList.add('hidden');
+
+            try {
+                const prompt = `Create a 5-question multiple-choice quiz for the EPS-Topik exam based on the topic "${topic}". The format must be a JSON object with a key "questions", which is an array. Each object in the array should have "question" (in Korean), "options" (an array of 4 Korean strings), and "correctAnswer" (the correct Korean string from options). Return only the JSON object.`;
+                const rawText = await callGemini(prompt);
+                const data = parseJsonFromAiResponse(rawText);
+                if (data && data.questions && data.questions.length > 0) {
+                    currentEpsTopikQuestions = data.questions;
+                    displayEpsTopikQuiz(currentEpsTopikQuestions);
+                } else {
+                    throw new Error("Gagal membuat soal dengan format yang benar.");
+                }
+            } catch (error) {
+                showError(`Gagal membuat soal EPS-Topik: ${error.message}`);
+            } finally {
+                setLoadingState(generateEpstopikBtn, false);
+            }
+        }
+
+        function displayEpsTopikQuiz(questions) {
+            epstopikQuizContainer.innerHTML = '';
+            questions.forEach((q, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.className = 'p-4 bg-gray-100 dark:bg-gray-700 rounded-lg';
+                
+                const questionText = document.createElement('p');
+                questionText.className = 'font-semibold korean-text text-lg text-gray-800 dark:text-gray-100 mb-3';
+                questionText.textContent = `${index + 1}. ${q.question}`;
+                questionBlock.appendChild(questionText);
+
+                const optionsContainer = document.createElement('div');
+                optionsContainer.className = 'grid grid-cols-2 gap-2';
+                
+                q.options.forEach(opt => {
+                    const optionLabel = document.createElement('label');
+                    optionLabel.className = 'flex items-center space-x-2 p-2 rounded-md bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 cursor-pointer';
+                    
+                    const radioInput = document.createElement('input');
+                    radioInput.type = 'radio';
+                    radioInput.name = `epstopik-question-${index}`;
+                    radioInput.value = opt;
+                    radioInput.className = 'form-radio text-indigo-600';
+
+                    const optionText = document.createElement('span');
+                    optionText.className = 'korean-text text-gray-700 dark:text-gray-200';
+                    optionText.textContent = opt;
+
+                    optionLabel.appendChild(radioInput);
+                    optionLabel.appendChild(optionText);
+                    optionsContainer.appendChild(optionLabel);
+                });
+                questionBlock.appendChild(optionsContainer);
+                epstopikQuizContainer.appendChild(questionBlock);
+            });
+
+            const submitButton = document.createElement('button');
+            submitButton.id = 'submit-epstopik-btn';
+            submitButton.textContent = 'Periksa Jawaban';
+            submitButton.className = 'w-full bg-green-500 text-white font-bold py-3 rounded-xl hover:bg-green-600 active:scale-95 transition-all shadow-lg mt-4';
+            submitButton.onclick = checkEpsTopikAnswers;
+            epstopikQuizContainer.appendChild(submitButton);
+        }
+        
+        function checkEpsTopikAnswers() {
+            let score = 0;
+            currentEpsTopikQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="epstopik-question-${index}"]:checked`);
+                const labels = document.querySelectorAll(`input[name="epstopik-question-${index}"]`);
+                
+                labels.forEach(labelInput => {
+                    const parentLabel = labelInput.parentElement;
+                    parentLabel.classList.remove('correct', 'incorrect');
+                    if(labelInput.value === q.correctAnswer) {
+                        parentLabel.classList.add('correct');
+                    }
+                });
+
+                if (selectedOption) {
+                    if (selectedOption.value === q.correctAnswer) {
+                        score++;
+                    } else {
+                        selectedOption.parentElement.classList.add('incorrect');
+                    }
+                    labels.forEach(label => label.disabled = true);
+                }
+            });
+            
+            epstopikResultContainer.innerHTML = `<p class="text-center font-bold text-lg text-gray-800 dark:text-gray-100">Skor Anda: ${score} / ${currentEpsTopikQuestions.length}</p>`;
+            epstopikResultContainer.classList.remove('hidden');
+            document.getElementById('submit-epstopik-btn').style.display = 'none';
+        }
+
+    </script>
+</body>
+</html>
+
